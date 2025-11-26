@@ -10,6 +10,9 @@ private enum class TokenType {
 
 private data class Token(val type: TokenType, val text: String)
 
+/**
+ * Lexer for tokenizing BDUI expressions.
+ */
 private class Lexer(private val input: String) {
     private var pos: Int = 0
     private val length = input.length
@@ -80,16 +83,15 @@ private class Lexer(private val input: String) {
     }
 
     private fun readString(): Token {
-        // current char is '"'
         pos++ // skip opening quote
-        val start = pos
         val sb = StringBuilder()
+        val start = pos
         while (pos < length && input[pos] != '"') {
             val ch = input[pos]
-            if (ch == '\' && pos + 1 < length) {
+            if (ch == '\\' && pos + 1 < length) {
                 val next = input[pos + 1]
                 when (next) {
-                    '\' -> { sb.append('\'); pos += 2 }
+                    '\\' -> { sb.append('\\'); pos += 2 }
                     '"' -> { sb.append('"'); pos += 2 }
                     'n' -> { sb.append('\n'); pos += 2 }
                     't' -> { sb.append('\t'); pos += 2 }
@@ -118,7 +120,7 @@ private class Lexer(private val input: String) {
 
     private fun readIdentOrKeyword(): Token {
         val start = pos
-        while (pos < length && (input[pos].isLetterOrDigit() || input[pos] == '_' )) {
+        while (pos < length && (input[pos].isLetterOrDigit() || input[pos] == '_')) {
             pos++
         }
         val text = input.substring(start, pos)
@@ -133,6 +135,19 @@ private class Lexer(private val input: String) {
         RuntimeException("Expression parse error: $message")
 }
 
+/**
+ * Recursive-descent parser for BDUI expressions.
+ * 
+ * Grammar:
+ * ```
+ * orExpr      := andExpr ( "||" andExpr )*
+ * andExpr     := equality ( "&&" equality )*
+ * equality    := addition (("==" | "!=") addition)*
+ * addition    := unary ( "+" unary )*
+ * unary       := "!" unary | primary
+ * primary     := literal | variable | "(" expr ")"
+ * ```
+ */
 class ExpressionParser {
     private lateinit var tokens: List<Token>
     private var index: Int = 0
@@ -156,14 +171,6 @@ class ExpressionParser {
 
     private fun consume(): Token = tokens[index++]
 
-    private fun match(type: TokenType): Boolean {
-        if (current().type == type) {
-            index++
-            return true
-        }
-        return false
-    }
-
     private fun expect(type: TokenType): Token {
         val t = current()
         if (t.type != type) {
@@ -173,7 +180,6 @@ class ExpressionParser {
         return t
     }
 
-    // orExpr := andExpr ( "||" andExpr )*
     private fun parseOr(): Expr {
         var expr = parseAnd()
         while (current().type == TokenType.OR) {
@@ -184,7 +190,6 @@ class ExpressionParser {
         return expr
     }
 
-    // andExpr := equality ( "&&" equality )*
     private fun parseAnd(): Expr {
         var expr = parseEquality()
         while (current().type == TokenType.AND) {
@@ -195,7 +200,6 @@ class ExpressionParser {
         return expr
     }
 
-    // equality := addition (("==" | "!=") addition)*
     private fun parseEquality(): Expr {
         var expr = parseAddition()
         while (current().type == TokenType.EQEQ || current().type == TokenType.BANGEQ) {
@@ -207,7 +211,6 @@ class ExpressionParser {
         return expr
     }
 
-    // addition := unary ( "+" unary )*
     private fun parseAddition(): Expr {
         var expr = parseUnary()
         while (current().type == TokenType.PLUS) {
@@ -218,7 +221,6 @@ class ExpressionParser {
         return expr
     }
 
-    // unary := "!" unary | primary
     private fun parseUnary(): Expr {
         return if (current().type == TokenType.BANG) {
             consume()
@@ -229,38 +231,38 @@ class ExpressionParser {
         }
     }
 
-    // primary := literal | variable | "(" expr ")"
     private fun parsePrimary(): Expr {
-        return when (val t = current()) {
-            is Token -> when (t.type) {
-                TokenType.TRUE -> {
-                    consume()
-                    Expr.Literal(Value.Bool(true))
-                }
-                TokenType.FALSE -> {
-                    consume()
-                    Expr.Literal(Value.Bool(false))
-                }
-                TokenType.NUMBER -> {
-                    consume()
-                    Expr.Literal(Value.Num(t.text.toDouble()))
-                }
-                TokenType.STRING -> {
-                    consume()
-                    Expr.Literal(Value.Str(t.text))
-                }
-                TokenType.IDENT -> {
-                    consume()
-                    Expr.Variable(t.text)
-                }
-                TokenType.LPAREN -> {
-                    consume()
-                    val inner = parseOr()
-                    expect(TokenType.RPAREN)
-                    inner
-                }
-                else -> throw RuntimeException("Unexpected token in expression: ${t.type}")
+        val t = current()
+        return when (t.type) {
+            TokenType.TRUE -> {
+                consume()
+                Expr.Literal(Value.Bool(true))
             }
+            TokenType.FALSE -> {
+                consume()
+                Expr.Literal(Value.Bool(false))
+            }
+            TokenType.NUMBER -> {
+                consume()
+                Expr.Literal(Value.Num(t.text.toDouble()))
+            }
+            TokenType.STRING -> {
+                consume()
+                Expr.Literal(Value.Str(t.text))
+            }
+            TokenType.IDENT -> {
+                consume()
+                Expr.Variable(t.text)
+            }
+            TokenType.LPAREN -> {
+                consume()
+                val inner = parseOr()
+                expect(TokenType.RPAREN)
+                inner
+            }
+            else -> throw RuntimeException("Unexpected token in expression: ${t.type}")
         }
     }
 }
+
+

@@ -1,55 +1,158 @@
 # BDUI Prototype (Kotlin + Compose)
 
-Этот репозиторий содержит:
+Прототип библиотечного решения для Backend-Driven UI на Kotlin + Jetpack Compose.
 
-- минимальное ядро BDUI (`com.example.bdui.core`):
-  - JSON-модели (`BduiDocument`, `Node`)
-  - движок выражений (`ExpressionParser`, AST, `EvalContext`)
-  - `DynamicValue<T>` (static / expression / if-then-else)
-- слой рендера для Compose (`com.example.bdui.compose`):
-  - `@Composable fun Bdui(document: BduiDocument)`
-  - поддержка типов: `column`, `row`, `text`, `button`
-- пример экрана `SampleBduiScreen`, который рендерит документ из JSON-строки.
+## 📁 Структура проекта
 
-## Как использовать
+```
+bdui/
+├── core/           # Ядро BDUI (JVM модуль)
+│   └── src/main/kotlin/com/example/bdui/core/
+│       ├── Value.kt              # Runtime значения
+│       ├── ExprAst.kt            # AST для выражений
+│       ├── ExpressionParser.kt   # Lexer + Parser
+│       ├── DynamicValue.kt       # Static/Expression/Conditional
+│       ├── DynamicEval.kt        # Движок вычислений
+│       └── JsonModel.kt          # JSON модели
+├── compose/        # Compose рендерер (Android библиотека)
+│   └── src/main/kotlin/com/example/bdui/compose/
+│       ├── BduiRenderer.kt       # Composable рендерер
+│       └── RenderContext.kt      # Контекст рендеринга
+├── demo-app/       # Демо приложение (Android)
+│   └── src/main/kotlin/com/example/bdui/demo/
+│       ├── MainActivity.kt       # Главный экран
+│       └── SampleJsons.kt        # Примеры JSON
+└── gradle/
+    └── libs.versions.toml        # Version catalog
+```
 
-1. Скопируй папку `src/main/kotlin/com/example/bdui` в свой Kotlin/Compose проект.
-2. Добавь зависимости (пример для Gradle):
+## 🚀 Как запустить
 
-```kotlin
-dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
-    // Для Compose (вариант зависит от того, используешь ли ты Android или Compose Multiplatform)
-    implementation("androidx.compose.runtime:runtime:1.7.0")
-    implementation("androidx.compose.foundation:foundation:1.7.0")
-    implementation("androidx.compose.material3:material3:1.3.0")
+### Требования
+
+- Android Studio Hedgehog (2023.1.1) или новее
+- JDK 17+
+- Android SDK 35
+
+### Шаги
+
+1. Откройте проект в Android Studio
+2. Дождитесь синхронизации Gradle
+3. Запустите `demo-app` на эмуляторе или устройстве
+
+```bash
+./gradlew :demo-app:installDebug
+```
+
+## ✨ Возможности
+
+### Реализовано
+
+- ✅ Парсинг JSON в модели (`BduiDocument`, `Node`)
+- ✅ Expression Engine (Lexer → Parser → AST → Eval)
+- ✅ Динамические значения: `@{ expression }`
+- ✅ Условные значения: `{ "if": ..., "then": ..., "else": ... }`
+- ✅ Глобальные переменные
+- ✅ Compose рендерер с базовыми компонентами
+
+### Поддерживаемые компоненты
+
+| Компонент | Описание              |
+| --------- | --------------------- |
+| `column`  | Вертикальный layout   |
+| `row`     | Горизонтальный layout |
+| `box`     | Box layout            |
+| `text`    | Текст                 |
+| `button`  | Кнопка                |
+| `spacer`  | Пустое пространство   |
+
+### Поддерживаемые операторы в выражениях
+
+| Оператор | Описание                |
+| -------- | ----------------------- |
+| `!`      | Логическое НЕ           |
+| `&&`     | Логическое И            |
+| `\|\|`   | Логическое ИЛИ          |
+| `==`     | Равенство               |
+| `!=`     | Неравенство             |
+| `+`      | Сложение / конкатенация |
+
+## 📝 Пример JSON
+
+```json
+{
+  "variables": {
+    "userName": "Alex",
+    "isPremium": true
+  },
+  "root": {
+    "type": "column",
+    "props": {
+      "padding": 16,
+      "spacing": 12
+    },
+    "children": [
+      {
+        "type": "text",
+        "props": {
+          "text": "@{ \"Hello, \" + userName + \"!\" }",
+          "textSize": 20
+        }
+      },
+      {
+        "type": "text",
+        "props": {
+          "text": {
+            "if": "@{ isPremium }",
+            "then": "Premium Member ⭐",
+            "else": "Free Account"
+          }
+        }
+      },
+      {
+        "type": "button",
+        "props": {
+          "text": "Click me",
+          "actionId": "my_action"
+        }
+      }
+    ]
+  }
 }
 ```
 
-3. В нужном месте приложения вызови:
+## 🔧 Использование в своём проекте
 
 ```kotlin
+// 1. Парсинг JSON
+val document = BduiJson.parseDocument(jsonString)
+
+// 2. Рендеринг
 @Composable
 fun MyScreen() {
-    SampleBduiScreen()
+    Bdui(
+        document = document,
+        onAction = { action ->
+            when (action) {
+                is BduiAction.Click -> handleClick(action.actionId)
+                is BduiAction.Custom -> handleCustom(action)
+            }
+        }
+    )
 }
 ```
 
-или создай свой JSON и парси его через:
+## 🚧 TODO (Roadmap)
 
-```kotlin
-val document = BduiJson.parseDocument(jsonString)
-Bdui(document)
-```
+- [ ] Вложенные переменные со scope
+- [ ] Больше операторов (`-`, `*`, `/`, `>`, `<`, `>=`, `<=`)
+- [ ] Тернарный оператор (`? :`)
+- [ ] elseif цепочки
+- [ ] Анимации
+- [ ] Больше UI компонентов (Image, Input, List)
+- [ ] Поддержка action handlers
+- [ ] Юнит тесты для Expression Engine
 
-## Ограничения прототипа
+## 📄 Лицензия
 
-- Язык выражений минималистичный:
-  - переменные: `isPremium`, `userName`
-  - литералы: строки `"text"`, числа `123`, `true` / `false`
-  - операторы: `!`, `&&`, `||`, `==`, `!=`, `+`
-  - круглые скобки.
-- Поддерживается только глобальный scope переменных (из `document.variables`).
-- Анимации пока не реализованы (место под них можно добавить поверх текущего API).
-
-Это рабочий скелет, который можно дальше развивать внутри одного репозитория.
+MIT
