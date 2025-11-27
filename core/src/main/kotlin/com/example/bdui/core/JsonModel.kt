@@ -22,6 +22,7 @@ data class BduiDocument(
  * @param type Component type (e.g., "column", "row", "text", "button")
  * @param props Component properties (can be static or dynamic)
  * @param variables Local variables scoped to this node and its children
+ * @param animations Animation configurations for properties
  * @param children Child nodes
  */
 @Serializable
@@ -30,6 +31,7 @@ data class Node(
     val type: String,
     val props: Map<String, JsonElement> = emptyMap(),
     val variables: Map<String, JsonElement> = emptyMap(),
+    val animations: Map<String, JsonElement> = emptyMap(),
     val children: List<Node> = emptyList()
 )
 

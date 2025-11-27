@@ -1,5 +1,6 @@
 package com.example.bdui.compose
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
@@ -9,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -111,6 +113,7 @@ fun RenderNode(node: Node, ctx: RenderContext) {
         "text" -> RenderText(node, scopedCtx)
         "button" -> RenderButton(node, scopedCtx)
         "spacer" -> RenderSpacer(node, scopedCtx)
+        "animated_box" -> RenderAnimatedBox(node, scopedCtx)
         else -> {
             // Unknown type - render nothing but could log a warning
         }
@@ -184,7 +187,7 @@ private fun RenderRow(node: Node, ctx: RenderContext) {
 @Composable
 private fun RenderBox(node: Node, ctx: RenderContext) {
     val padding = node.props["padding"]?.jsonPrimitive?.intOrNull ?: 0
-    val backgroundColor = node.props["backgroundColor"]?.let { parseColor(it.jsonPrimitive.content) }
+    val backgroundColorJson = node.props["backgroundColor"]
     val contentAlignment = when (node.props["contentAlignment"]?.jsonPrimitive?.content) {
         "center" -> Alignment.Center
         "topStart" -> Alignment.TopStart
@@ -196,6 +199,19 @@ private fun RenderBox(node: Node, ctx: RenderContext) {
         "bottomCenter" -> Alignment.BottomCenter
         "bottomEnd" -> Alignment.BottomEnd
         else -> Alignment.TopStart
+    }
+    
+    // Support dynamic and animated background color
+    val backgroundColorDv = backgroundColorJson?.toDynamicString()
+    val rawColor = backgroundColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }
+        ?.let { parseColor(it) }
+    
+    // Check for animation config
+    val colorAnimConfig = parseAnimationConfig(node.animations["backgroundColor"])
+    val backgroundColor = if (rawColor != null && colorAnimConfig != null) {
+        animateColorValue(rawColor, colorAnimConfig).value
+    } else {
+        rawColor
     }
     
     Box(
@@ -210,26 +226,131 @@ private fun RenderBox(node: Node, ctx: RenderContext) {
     }
 }
 
+/**
+ * Animated Box with support for visibility, size, and color animations.
+ */
+@Composable
+private fun RenderAnimatedBox(node: Node, ctx: RenderContext) {
+    val paddingJson = node.props["padding"]
+    val widthJson = node.props["width"]
+    val heightJson = node.props["height"]
+    val backgroundColorJson = node.props["backgroundColor"]
+    val visibleJson = node.props["visible"]
+    val alphaJson = node.props["alpha"]
+    
+    // Evaluate dynamic values
+    val paddingDv = paddingJson?.toDynamicInt()
+    val widthDv = widthJson?.toDynamicInt()
+    val heightDv = heightJson?.toDynamicInt()
+    val backgroundColorDv = backgroundColorJson?.toDynamicString()
+    val visibleDv = visibleJson?.toDynamicBoolean()
+    val alphaDv = alphaJson?.toDynamicDouble()
+    
+    val rawPadding = paddingDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() } ?: 0
+    val rawWidth = widthDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
+    val rawHeight = heightDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
+    val rawColor = backgroundColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }?.let { parseColor(it) }
+    val visible = visibleDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
+    val rawAlpha = (alphaDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber() } ?: 1.0).toFloat()
+    
+    // Get animation configs
+    val paddingAnimConfig = parseAnimationConfig(node.animations["padding"])
+    val widthAnimConfig = parseAnimationConfig(node.animations["width"])
+    val heightAnimConfig = parseAnimationConfig(node.animations["height"])
+    val colorAnimConfig = parseAnimationConfig(node.animations["backgroundColor"])
+    val visibilityAnimConfig = parseVisibilityAnimationConfig(node.animations["visible"])
+    val alphaAnimConfig = parseAnimationConfig(node.animations["alpha"])
+    
+    // Apply animations
+    val animatedPadding = animateDpValue(rawPadding.dp, paddingAnimConfig).value
+    val animatedWidth = rawWidth?.let { animateDpValue(it.dp, widthAnimConfig).value }
+    val animatedHeight = rawHeight?.let { animateDpValue(it.dp, heightAnimConfig).value }
+    val animatedColor = rawColor?.let { animateColorValue(it, colorAnimConfig).value }
+    val animatedAlpha = animateFloatValue(rawAlpha, alphaAnimConfig).value
+    
+    val contentAlignment = when (node.props["contentAlignment"]?.jsonPrimitive?.content) {
+        "center" -> Alignment.Center
+        "topStart" -> Alignment.TopStart
+        "topCenter" -> Alignment.TopCenter
+        "topEnd" -> Alignment.TopEnd
+        "centerStart" -> Alignment.CenterStart
+        "centerEnd" -> Alignment.CenterEnd
+        "bottomStart" -> Alignment.BottomStart
+        "bottomCenter" -> Alignment.BottomCenter
+        "bottomEnd" -> Alignment.BottomEnd
+        else -> Alignment.TopStart
+    }
+    
+    // Handle visibility animation
+    if (visibilityAnimConfig != null) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = visibilityAnimConfig.toEnterTransition(),
+            exit = visibilityAnimConfig.toExitTransition()
+        ) {
+            BoxContent(
+                animatedPadding, animatedWidth, animatedHeight,
+                animatedColor, animatedAlpha, contentAlignment, node, ctx
+            )
+        }
+    } else if (visible) {
+        BoxContent(
+            animatedPadding, animatedWidth, animatedHeight,
+            animatedColor, animatedAlpha, contentAlignment, node, ctx
+        )
+    }
+}
+
+@Composable
+private fun BoxContent(
+    padding: androidx.compose.ui.unit.Dp,
+    width: androidx.compose.ui.unit.Dp?,
+    height: androidx.compose.ui.unit.Dp?,
+    backgroundColor: Color?,
+    alpha: Float,
+    contentAlignment: Alignment,
+    node: Node,
+    ctx: RenderContext
+) {
+    Box(
+        modifier = Modifier
+            .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
+            .then(if (width != null) Modifier.width(width) else Modifier)
+            .then(if (height != null) Modifier.height(height) else Modifier)
+            .padding(padding)
+            .alpha(alpha),
+        contentAlignment = contentAlignment
+    ) {
+        node.children.forEach { child ->
+            RenderNode(child, ctx)
+        }
+    }
+}
+
 @Composable
 private fun RenderSpacer(node: Node, ctx: RenderContext) {
     val heightJson = node.props["height"]
     val widthJson = node.props["width"]
     
     // Support dynamic height/width via expressions
-    val height = heightJson?.let { json ->
-        val dv = json.toDynamicInt()
-        dv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
-    }
+    val heightDv = heightJson?.toDynamicInt()
+    val widthDv = widthJson?.toDynamicInt()
     
-    val width = widthJson?.let { json ->
-        val dv = json.toDynamicInt()
-        dv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
-    }
+    val rawHeight = heightDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
+    val rawWidth = widthDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
+    
+    // Get animation configs
+    val heightAnimConfig = parseAnimationConfig(node.animations["height"])
+    val widthAnimConfig = parseAnimationConfig(node.animations["width"])
+    
+    // Apply animations
+    val height = rawHeight?.let { animateDpValue(it.dp, heightAnimConfig).value }
+    val width = rawWidth?.let { animateDpValue(it.dp, widthAnimConfig).value }
     
     Spacer(
         modifier = Modifier
-            .then(if (height != null) Modifier.height(height.dp) else Modifier)
-            .then(if (width != null) Modifier.width(width.dp) else Modifier)
+            .then(if (height != null) Modifier.height(height) else Modifier)
+            .then(if (width != null) Modifier.width(width) else Modifier)
     )
 }
 
@@ -242,20 +363,38 @@ private fun RenderText(node: Node, ctx: RenderContext) {
     val textJson = node.props["text"] ?: return
     val visibleJson = node.props["visible"]
     val textColorJson = node.props["textColor"]
+    val textSizeJson = node.props["textSize"]
+    val alphaJson = node.props["alpha"]
     
     val textDv = textJson.toDynamicString()
     val visibleDv = visibleJson?.toDynamicBoolean()
     val textColorDv = textColorJson?.toDynamicString()
+    val textSizeDv = textSizeJson?.toDynamicInt()
+    val alphaDv = alphaJson?.toDynamicDouble()
 
-    // Evaluate dynamically - NO remember() so it recalculates on state change
+    // Evaluate dynamically
     val text = textDv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() } ?: ""
     val visible = visibleDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
-    val textColor = textColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }
+    val rawTextColor = textColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }
         ?.let { parseColor(it) } ?: Color.Unspecified
+    val rawTextSize = textSizeDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() } ?: 14
+    val rawAlpha = (alphaDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber() } ?: 1.0).toFloat()
 
-    if (!visible) return
-
-    val textSize = node.props["textSize"]?.jsonPrimitive?.intOrNull ?: 14
+    // Get animation configs
+    val colorAnimConfig = parseAnimationConfig(node.animations["textColor"])
+    val sizeAnimConfig = parseAnimationConfig(node.animations["textSize"])
+    val alphaAnimConfig = parseAnimationConfig(node.animations["alpha"])
+    val visibilityAnimConfig = parseVisibilityAnimationConfig(node.animations["visible"])
+    
+    // Apply animations
+    val textColor = if (rawTextColor != Color.Unspecified && colorAnimConfig != null) {
+        animateColorValue(rawTextColor, colorAnimConfig).value
+    } else {
+        rawTextColor
+    }
+    val textSize = animateIntValue(rawTextSize, sizeAnimConfig).value
+    val alpha = animateFloatValue(rawAlpha, alphaAnimConfig).value
+    
     val fontWeight = when (node.props["fontWeight"]?.jsonPrimitive?.content) {
         "bold" -> androidx.compose.ui.text.font.FontWeight.Bold
         "medium" -> androidx.compose.ui.text.font.FontWeight.Medium
@@ -263,12 +402,30 @@ private fun RenderText(node: Node, ctx: RenderContext) {
         else -> null
     }
 
-    Text(
-        text = text,
-        fontSize = textSize.sp,
-        color = textColor,
-        fontWeight = fontWeight
-    )
+    // Handle visibility animation
+    if (visibilityAnimConfig != null) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = visibilityAnimConfig.toEnterTransition(),
+            exit = visibilityAnimConfig.toExitTransition()
+        ) {
+            Text(
+                text = text,
+                fontSize = textSize.sp,
+                color = textColor,
+                fontWeight = fontWeight,
+                modifier = Modifier.alpha(alpha)
+            )
+        }
+    } else if (visible) {
+        Text(
+            text = text,
+            fontSize = textSize.sp,
+            color = textColor,
+            fontWeight = fontWeight,
+            modifier = Modifier.alpha(alpha)
+        )
+    }
 }
 
 @Composable
@@ -281,11 +438,23 @@ private fun RenderButton(node: Node, ctx: RenderContext) {
     val enabledDv = enabledJson?.toDynamicBoolean()
     val backgroundColorDv = backgroundColorJson?.toDynamicString()
 
-    // Evaluate dynamically - NO remember() so it recalculates on state change
+    // Evaluate dynamically
     val text = textDv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() } ?: ""
     val enabled = enabledDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
-    val backgroundColor = backgroundColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }
+    val rawBackgroundColor = backgroundColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }
         ?.let { parseColor(it) }
+    
+    // Get animation config
+    val colorAnimConfig = parseAnimationConfig(node.animations["backgroundColor"])
+    
+    // Apply animation
+    val backgroundColor = rawBackgroundColor?.let {
+        if (colorAnimConfig != null) {
+            animateColorValue(it, colorAnimConfig).value
+        } else {
+            it
+        }
+    }
     
     val actionId = node.props["actionId"]?.jsonPrimitive?.content
     

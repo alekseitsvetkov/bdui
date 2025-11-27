@@ -881,4 +881,249 @@ object SampleJsons {
       }
     }
     """.trimIndent()
+
+    /**
+     * Example demonstrating animations.
+     * Properties can be animated when they change.
+     */
+    val ANIMATED = """
+    {
+      "variables": {
+        "isExpanded": false,
+        "showMessage": true,
+        "selectedColor": 0,
+        "boxSize": 100
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 16,
+          "spacing": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "✨ Animation Demo",
+              "textSize": 24,
+              "fontWeight": "bold"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 16,
+              "spacing": 12,
+              "backgroundColor": "#F5F5F5"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🎨 Color Animation",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "animated_box",
+                "props": {
+                  "width": 200,
+                  "height": 60,
+                  "backgroundColor": "@{ selectedColor == 0 ? \"#E91E63\" : selectedColor == 1 ? \"#2196F3\" : \"#4CAF50\" }",
+                  "contentAlignment": "center"
+                },
+                "animations": {
+                  "backgroundColor": { "duration": 500, "easing": "EASE_IN_OUT" }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "@{ selectedColor == 0 ? \"Pink\" : selectedColor == 1 ? \"Blue\" : \"Green\" }",
+                      "textSize": 16,
+                      "textColor": "#FFFFFF",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "Pink",
+                      "setVariable": "selectedColor",
+                      "setVariableValue": 0,
+                      "backgroundColor": "#E91E63"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "Blue",
+                      "setVariable": "selectedColor",
+                      "setVariableValue": 1,
+                      "backgroundColor": "#2196F3"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "Green",
+                      "setVariable": "selectedColor",
+                      "setVariableValue": 2,
+                      "backgroundColor": "#4CAF50"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 16,
+              "spacing": 12,
+              "backgroundColor": "#E3F2FD"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "📐 Size Animation",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "animated_box",
+                "props": {
+                  "width": "@{ isExpanded ? 280 : 100 }",
+                  "height": "@{ isExpanded ? 100 : 50 }",
+                  "backgroundColor": "#1976D2",
+                  "contentAlignment": "center"
+                },
+                "animations": {
+                  "width": { "duration": 400, "easing": "EASE_OUT" },
+                  "height": { "duration": 400, "easing": "EASE_OUT" }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "@{ isExpanded ? \"Expanded!\" : \"Small\" }",
+                      "textSize": 14,
+                      "textColor": "#FFFFFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "props": {
+                  "text": "@{ isExpanded ? \"Shrink\" : \"Expand\" }",
+                  "toggleVariable": "isExpanded"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 16,
+              "spacing": 12,
+              "backgroundColor": "#FFF3E0"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "👁️ Visibility Animation",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "This text fades in/out!",
+                  "textSize": 18,
+                  "textColor": "#E65100",
+                  "visible": "@{ showMessage }"
+                },
+                "animations": {
+                  "visible": { "enter": "FADE_IN", "exit": "FADE_OUT", "duration": 300 }
+                }
+              },
+              {
+                "type": "button",
+                "props": {
+                  "text": "@{ showMessage ? \"Hide\" : \"Show\" }",
+                  "toggleVariable": "showMessage"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 16,
+              "spacing": 12,
+              "backgroundColor": "#E8F5E9"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🔄 Combined Animations",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "animated_box",
+                "props": {
+                  "width": "@{ isExpanded ? 250 : 150 }",
+                  "height": 80,
+                  "backgroundColor": "@{ isExpanded ? \"#4CAF50\" : \"#9E9E9E\" }",
+                  "alpha": "@{ showMessage ? 1.0 : 0.3 }",
+                  "contentAlignment": "center"
+                },
+                "animations": {
+                  "width": { "duration": 300 },
+                  "backgroundColor": { "duration": 300 },
+                  "alpha": { "duration": 200 }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "Multi-animated!",
+                      "textSize": 14,
+                      "textColor": "#FFFFFF",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "☝️ Toggle 'Expand' and 'Show/Hide' above!",
+                  "textSize": 12,
+                  "textColor": "#666666"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+    """.trimIndent()
 }
