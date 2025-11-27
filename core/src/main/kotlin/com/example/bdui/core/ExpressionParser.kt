@@ -1,10 +1,34 @@
 package com.example.bdui.core
 
 private enum class TokenType {
+    // Literals and identifiers
     IDENT, STRING, NUMBER, TRUE, FALSE,
-    AND, OR, EQEQ, BANGEQ, BANG,
-    PLUS,
-    LPAREN, RPAREN,
+    
+    // Logical operators
+    AND,        // &&
+    OR,         // ||
+    BANG,       // !
+    
+    // Comparison operators
+    EQEQ,       // ==
+    BANGEQ,     // !=
+    LT,         // <
+    GT,         // >
+    LTE,        // <=
+    GTE,        // >=
+    
+    // Arithmetic operators
+    PLUS,       // +
+    MINUS,      // -
+    STAR,       // *
+    SLASH,      // /
+    PERCENT,    // %
+    
+    // Grouping
+    LPAREN,     // (
+    RPAREN,     // )
+    
+    // End of input
     EOF
 }
 
@@ -25,6 +49,11 @@ private class Lexer(private val input: String) {
         return when (c) {
             '(' -> { pos++; Token(TokenType.LPAREN, "(") }
             ')' -> { pos++; Token(TokenType.RPAREN, ")") }
+            '+' -> { pos++; Token(TokenType.PLUS, "+") }
+            '-' -> { pos++; Token(TokenType.MINUS, "-") }
+            '*' -> { pos++; Token(TokenType.STAR, "*") }
+            '/' -> { pos++; Token(TokenType.SLASH, "/") }
+            '%' -> { pos++; Token(TokenType.PERCENT, "%") }
             '!' -> {
                 if (matchNext('=')) {
                     Token(TokenType.BANGEQ, "!=")
@@ -37,26 +66,38 @@ private class Lexer(private val input: String) {
                 if (matchNext('&')) {
                     Token(TokenType.AND, "&&")
                 } else {
-                    throw parseError("Unexpected character '&' at $pos")
+                    throw parseError("Unexpected character '&' at $pos, expected '&&'")
                 }
             }
             '|' -> {
                 if (matchNext('|')) {
                     Token(TokenType.OR, "||")
                 } else {
-                    throw parseError("Unexpected character '|' at $pos")
+                    throw parseError("Unexpected character '|' at $pos, expected '||'")
                 }
             }
             '=' -> {
                 if (matchNext('=')) {
                     Token(TokenType.EQEQ, "==")
                 } else {
-                    throw parseError("Unexpected character '=' at $pos")
+                    throw parseError("Unexpected character '=' at $pos, expected '=='")
                 }
             }
-            '+' -> {
-                pos++
-                Token(TokenType.PLUS, "+")
+            '<' -> {
+                if (matchNext('=')) {
+                    Token(TokenType.LTE, "<=")
+                } else {
+                    pos++
+                    Token(TokenType.LT, "<")
+                }
+            }
+            '>' -> {
+                if (matchNext('=')) {
+                    Token(TokenType.GTE, ">=")
+                } else {
+                    pos++
+                    Token(TokenType.GT, ">")
+                }
             }
             '"' -> readString()
             else -> {
@@ -138,14 +179,17 @@ private class Lexer(private val input: String) {
 /**
  * Recursive-descent parser for BDUI expressions.
  * 
- * Grammar:
+ * Grammar (from lowest to highest precedence):
  * ```
- * orExpr      := andExpr ( "||" andExpr )*
- * andExpr     := equality ( "&&" equality )*
- * equality    := addition (("==" | "!=") addition)*
- * addition    := unary ( "+" unary )*
- * unary       := "!" unary | primary
- * primary     := literal | variable | "(" expr ")"
+ * expression   := orExpr
+ * orExpr       := andExpr ( "||" andExpr )*
+ * andExpr      := equality ( "&&" equality )*
+ * equality     := comparison (("==" | "!=") comparison)*
+ * comparison   := additive (("<" | ">" | "<=" | ">=") additive)*
+ * additive     := multiplicative (("+" | "-") multiplicative)*
+ * multiplicative := unary (("*" | "/" | "%") unary)*
+ * unary        := ("!" | "-") unary | primary
+ * primary      := literal | variable | "(" expression ")"
  * ```
  */
 class ExpressionParser {
@@ -180,6 +224,7 @@ class ExpressionParser {
         return t
     }
 
+    // orExpr := andExpr ( "||" andExpr )*
     private fun parseOr(): Expr {
         var expr = parseAnd()
         while (current().type == TokenType.OR) {
@@ -190,6 +235,7 @@ class ExpressionParser {
         return expr
     }
 
+    // andExpr := equality ( "&&" equality )*
     private fun parseAnd(): Expr {
         var expr = parseEquality()
         while (current().type == TokenType.AND) {
@@ -200,37 +246,83 @@ class ExpressionParser {
         return expr
     }
 
+    // equality := comparison (("==" | "!=") comparison)*
     private fun parseEquality(): Expr {
-        var expr = parseAddition()
+        var expr = parseComparison()
         while (current().type == TokenType.EQEQ || current().type == TokenType.BANGEQ) {
             val opToken = consume()
-            val right = parseAddition()
+            val right = parseComparison()
             val op = if (opToken.type == TokenType.EQEQ) BinaryOp.EQ else BinaryOp.NEQ
             expr = Expr.Binary(expr, op, right)
         }
         return expr
     }
 
-    private fun parseAddition(): Expr {
-        var expr = parseUnary()
-        while (current().type == TokenType.PLUS) {
-            consume()
-            val right = parseUnary()
-            expr = Expr.Binary(expr, BinaryOp.PLUS, right)
+    // comparison := additive (("<" | ">" | "<=" | ">=") additive)*
+    private fun parseComparison(): Expr {
+        var expr = parseAdditive()
+        while (current().type in listOf(TokenType.LT, TokenType.GT, TokenType.LTE, TokenType.GTE)) {
+            val opToken = consume()
+            val right = parseAdditive()
+            val op = when (opToken.type) {
+                TokenType.LT -> BinaryOp.LT
+                TokenType.GT -> BinaryOp.GT
+                TokenType.LTE -> BinaryOp.LTE
+                TokenType.GTE -> BinaryOp.GTE
+                else -> throw RuntimeException("Unexpected comparison operator")
+            }
+            expr = Expr.Binary(expr, op, right)
         }
         return expr
     }
 
+    // additive := multiplicative (("+" | "-") multiplicative)*
+    private fun parseAdditive(): Expr {
+        var expr = parseMultiplicative()
+        while (current().type == TokenType.PLUS || current().type == TokenType.MINUS) {
+            val opToken = consume()
+            val right = parseMultiplicative()
+            val op = if (opToken.type == TokenType.PLUS) BinaryOp.PLUS else BinaryOp.MINUS
+            expr = Expr.Binary(expr, op, right)
+        }
+        return expr
+    }
+
+    // multiplicative := unary (("*" | "/" | "%") unary)*
+    private fun parseMultiplicative(): Expr {
+        var expr = parseUnary()
+        while (current().type in listOf(TokenType.STAR, TokenType.SLASH, TokenType.PERCENT)) {
+            val opToken = consume()
+            val right = parseUnary()
+            val op = when (opToken.type) {
+                TokenType.STAR -> BinaryOp.MUL
+                TokenType.SLASH -> BinaryOp.DIV
+                TokenType.PERCENT -> BinaryOp.MOD
+                else -> throw RuntimeException("Unexpected multiplicative operator")
+            }
+            expr = Expr.Binary(expr, op, right)
+        }
+        return expr
+    }
+
+    // unary := ("!" | "-") unary | primary
     private fun parseUnary(): Expr {
-        return if (current().type == TokenType.BANG) {
-            consume()
-            val inner = parseUnary()
-            Expr.Unary(UnaryOp.NOT, inner)
-        } else {
-            parsePrimary()
+        return when (current().type) {
+            TokenType.BANG -> {
+                consume()
+                val inner = parseUnary()
+                Expr.Unary(UnaryOp.NOT, inner)
+            }
+            TokenType.MINUS -> {
+                consume()
+                val inner = parseUnary()
+                Expr.Unary(UnaryOp.MINUS, inner)
+            }
+            else -> parsePrimary()
         }
     }
 
+    // primary := literal | variable | "(" expression ")"
     private fun parsePrimary(): Expr {
         val t = current()
         return when (t.type) {
@@ -264,5 +356,3 @@ class ExpressionParser {
         }
     }
 }
-
-

@@ -72,7 +72,7 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Example with dynamic expressions.
+     * Example with dynamic expressions including math and comparison operators.
      */
     val EXPRESSIONS = """
     {
@@ -80,7 +80,10 @@ object SampleJsons {
         "userName": "Alex",
         "itemCount": 5,
         "isPremium": true,
-        "discount": 20
+        "discount": 20,
+        "price": 99.99,
+        "quantity": 3,
+        "age": 25
       },
       "root": {
         "type": "column",
@@ -100,31 +103,125 @@ object SampleJsons {
             }
           },
           {
-            "type": "text",
-            "id": "cart_info",
+            "type": "column",
             "props": {
-              "text": "@{ \"You have \" + itemCount + \" items in your cart\" }",
-              "textSize": 16
-            }
+              "padding": 12,
+              "spacing": 8,
+              "backgroundColor": "#E3F2FD"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🧮 Math Operators",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Price: $\" + price }",
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Quantity: \" + quantity }",
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Subtotal: $\" + (price * quantity) }",
+                  "textSize": 14,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Discount (\" + discount + \"%): -$\" + (price * quantity * discount / 100) }",
+                  "textSize": 14,
+                  "textColor": "#4CAF50",
+                  "visible": "@{ isPremium }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Total: $\" + (price * quantity - price * quantity * discount / 100) }",
+                  "textSize": 16,
+                  "fontWeight": "bold",
+                  "textColor": "#1976D2"
+                }
+              }
+            ]
           },
           {
-            "type": "text",
-            "id": "premium_status",
+            "type": "column",
             "props": {
-              "text": "@{ \"Premium status: \" + isPremium }",
-              "textSize": 14,
-              "textColor": "#4CAF50"
-            }
-          },
-          {
-            "type": "text",
-            "id": "discount_info",
-            "props": {
-              "text": "@{ \"Your discount: \" + discount + \"%\" }",
-              "textSize": 14,
-              "textColor": "#FF5722",
-              "visible": "@{ isPremium }"
-            }
+              "padding": 12,
+              "spacing": 8,
+              "backgroundColor": "#FFF3E0"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "📊 Comparison Operators",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Age: \" + age }",
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": {
+                    "if": "@{ age >= 18 }",
+                    "then": "✅ Adult (age >= 18)",
+                    "else": "👶 Minor (age < 18)"
+                  },
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": {
+                    "if": "@{ quantity > 2 }",
+                    "then": "🎁 Bulk discount available! (qty > 2)",
+                    "else": "Add more items for bulk discount"
+                  },
+                  "textSize": 14,
+                  "textColor": {
+                    "if": "@{ quantity > 2 }",
+                    "then": "#4CAF50",
+                    "else": "#999999"
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": {
+                    "if": "@{ price * quantity >= 200 }",
+                    "then": "🚚 Free shipping! (total >= $200)",
+                    "else": "@{ \"Add $\" + (200 - price * quantity) + \" more for free shipping\" }"
+                  },
+                  "textSize": 14
+                }
+              }
+            ]
           },
           {
             "type": "spacer",
@@ -134,9 +231,9 @@ object SampleJsons {
             "type": "button",
             "id": "checkout",
             "props": {
-              "text": "@{ \"Checkout (\" + itemCount + \" items)\" }",
+              "text": "@{ \"Checkout ($\" + (price * quantity) + \")\" }",
               "actionId": "checkout",
-              "enabled": "@{ itemCount != 0 }"
+              "enabled": "@{ itemCount > 0 && quantity >= 1 }"
             }
           }
         ]
