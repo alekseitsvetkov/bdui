@@ -242,7 +242,7 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Example with if-then-else conditional values.
+     * Example with if-then-elseif-else conditional values.
      */
     val CONDITIONAL = """
     {
@@ -250,7 +250,10 @@ object SampleJsons {
         "isPremium": false,
         "userName": "Guest",
         "notificationsEnabled": true,
-        "darkMode": false
+        "darkMode": false,
+        "userRole": "member",
+        "accountStatus": "active",
+        "level": 15
       },
       "root": {
         "type": "column",
@@ -327,6 +330,82 @@ object SampleJsons {
                     "if": "@{ darkMode }",
                     "then": "🌙 Dark Mode: ON",
                     "else": "☀️ Light Mode"
+                  },
+                  "textSize": 14
+                }
+              }
+            ]
+          },
+          {
+            "type": "spacer",
+            "props": { "height": 8 }
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 12,
+              "spacing": 8,
+              "backgroundColor": "#E3F2FD"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🔗 Elseif Chains",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": {
+                    "if": "@{ userRole == \"admin\" }",
+                    "then": "👑 Administrator",
+                    "elseif": [
+                      { "if": "@{ userRole == \"moderator\" }", "then": "🛡️ Moderator" },
+                      { "if": "@{ userRole == \"member\" }", "then": "👤 Member" }
+                    ],
+                    "else": "👻 Guest"
+                  },
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": {
+                    "if": "@{ accountStatus == \"active\" }",
+                    "then": "✅ Account Active",
+                    "elseif": [
+                      { "if": "@{ accountStatus == \"suspended\" }", "then": "⚠️ Account Suspended" },
+                      { "if": "@{ accountStatus == \"banned\" }", "then": "🚫 Account Banned" }
+                    ],
+                    "else": "❓ Unknown Status"
+                  },
+                  "textSize": 14,
+                  "textColor": {
+                    "if": "@{ accountStatus == \"active\" }",
+                    "then": "#4CAF50",
+                    "elseif": [
+                      { "if": "@{ accountStatus == \"suspended\" }", "then": "#FF9800" },
+                      { "if": "@{ accountStatus == \"banned\" }", "then": "#F44336" }
+                    ],
+                    "else": "#999999"
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": {
+                    "if": "@{ level >= 50 }",
+                    "then": "🏆 Master (Level 50+)",
+                    "elseif": [
+                      { "if": "@{ level >= 30 }", "then": "⭐ Expert (Level 30+)" },
+                      { "if": "@{ level >= 10 }", "then": "📈 Intermediate (Level 10+)" }
+                    ],
+                    "else": "🌱 Beginner"
                   },
                   "textSize": 14
                 }

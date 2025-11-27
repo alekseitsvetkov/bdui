@@ -65,11 +65,41 @@ fun jsonElementToValue(el: JsonElement): Value = when (el) {
 }
 
 /**
+ * Extracts the expression from a string, removing @{ } wrapper if present.
+ */
+private fun extractExpression(raw: String): String {
+    return if (raw.startsWith("@{") && raw.endsWith("}")) {
+        raw.removePrefix("@{").removeSuffix("}").trim()
+    } else {
+        raw
+    }
+}
+
+/**
+ * Parses elseif branches from a JsonArray.
+ */
+private fun <T> parseElseIfBranches(
+    elseIfArray: JsonArray,
+    valueParser: (JsonElement) -> DynamicValue<T>
+): List<ElseIfBranch<T>> {
+    return elseIfArray.mapNotNull { element ->
+        if (element is JsonObject && "if" in element && "then" in element) {
+            val condRaw = element["if"]!!.jsonPrimitive.content
+            val cond = extractExpression(condRaw)
+            val thenVal = valueParser(element["then"]!!)
+            ElseIfBranch(cond, thenVal)
+        } else {
+            null
+        }
+    }
+}
+
+/**
  * Converts a JsonElement to a DynamicValue<String>.
  * Supports:
  * - Plain strings
  * - Expression strings starting with "@{" and ending with "}"
- * - Conditional objects with "if", "then", "else" keys
+ * - Conditional objects with "if", "then", "elseif", "else" keys
  */
 fun JsonElement.toDynamicString(): DynamicValue<String> = when (this) {
     is JsonPrimitive -> {
@@ -83,14 +113,13 @@ fun JsonElement.toDynamicString(): DynamicValue<String> = when (this) {
     is JsonObject -> {
         if ("if" in this) {
             val condRaw = this["if"]!!.jsonPrimitive.content
-            val cond = if (condRaw.startsWith("@{")) {
-                condRaw.removePrefix("@{").removeSuffix("}").trim()
-            } else {
-                condRaw
-            }
+            val cond = extractExpression(condRaw)
             val thenVal = this["then"]!!.toDynamicString()
+            val elseIfBranches = this["elseif"]?.jsonArray?.let { 
+                parseElseIfBranches(it) { el -> el.toDynamicString() }
+            } ?: emptyList()
             val elseVal = this["else"]?.toDynamicString()
-            DynamicValue.Conditional(cond, thenVal, elseVal)
+            DynamicValue.Conditional(cond, thenVal, elseIfBranches, elseVal)
         } else {
             DynamicValue.Static(this.toString())
         }
@@ -117,14 +146,13 @@ fun JsonElement.toDynamicBoolean(): DynamicValue<Boolean> = when (this) {
     is JsonObject -> {
         if ("if" in this) {
             val condRaw = this["if"]!!.jsonPrimitive.content
-            val cond = if (condRaw.startsWith("@{")) {
-                condRaw.removePrefix("@{").removeSuffix("}").trim()
-            } else {
-                condRaw
-            }
+            val cond = extractExpression(condRaw)
             val thenVal = this["then"]!!.toDynamicBoolean()
+            val elseIfBranches = this["elseif"]?.jsonArray?.let {
+                parseElseIfBranches(it) { el -> el.toDynamicBoolean() }
+            } ?: emptyList()
             val elseVal = this["else"]?.toDynamicBoolean()
-            DynamicValue.Conditional(cond, thenVal, elseVal)
+            DynamicValue.Conditional(cond, thenVal, elseIfBranches, elseVal)
         } else {
             DynamicValue.Static(false)
         }
@@ -151,14 +179,13 @@ fun JsonElement.toDynamicInt(): DynamicValue<Int> = when (this) {
     is JsonObject -> {
         if ("if" in this) {
             val condRaw = this["if"]!!.jsonPrimitive.content
-            val cond = if (condRaw.startsWith("@{")) {
-                condRaw.removePrefix("@{").removeSuffix("}").trim()
-            } else {
-                condRaw
-            }
+            val cond = extractExpression(condRaw)
             val thenVal = this["then"]!!.toDynamicInt()
+            val elseIfBranches = this["elseif"]?.jsonArray?.let {
+                parseElseIfBranches(it) { el -> el.toDynamicInt() }
+            } ?: emptyList()
             val elseVal = this["else"]?.toDynamicInt()
-            DynamicValue.Conditional(cond, thenVal, elseVal)
+            DynamicValue.Conditional(cond, thenVal, elseIfBranches, elseVal)
         } else {
             DynamicValue.Static(0)
         }
@@ -185,19 +212,16 @@ fun JsonElement.toDynamicDouble(): DynamicValue<Double> = when (this) {
     is JsonObject -> {
         if ("if" in this) {
             val condRaw = this["if"]!!.jsonPrimitive.content
-            val cond = if (condRaw.startsWith("@{")) {
-                condRaw.removePrefix("@{").removeSuffix("}").trim()
-            } else {
-                condRaw
-            }
+            val cond = extractExpression(condRaw)
             val thenVal = this["then"]!!.toDynamicDouble()
+            val elseIfBranches = this["elseif"]?.jsonArray?.let {
+                parseElseIfBranches(it) { el -> el.toDynamicDouble() }
+            } ?: emptyList()
             val elseVal = this["else"]?.toDynamicDouble()
-            DynamicValue.Conditional(cond, thenVal, elseVal)
+            DynamicValue.Conditional(cond, thenVal, elseIfBranches, elseVal)
         } else {
             DynamicValue.Static(0.0)
         }
     }
     else -> DynamicValue.Static(0.0)
 }
-
-

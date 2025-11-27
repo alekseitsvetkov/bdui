@@ -34,12 +34,35 @@ fun <T> DynamicValue<T>.evaluate(
         converter(v)
     }
     is DynamicValue.Conditional -> {
+        // Check main condition
         val condAst = engine.parse(condition)
         val condVal = condAst.eval(ctx)
-        val isTrue = condVal.asBoolean()
-        val branch = if (isTrue) thenValue else elseValue
-        branch?.evaluate(engine, ctx, converter)
+        
+        if (condVal.asBoolean()) {
+            // Main condition is true
+            thenValue.evaluate(engine, ctx, converter)
+        } else {
+            // Check elseif branches in order
+            var result: T? = null
+            var found = false
+            
+            for (branch in elseIfBranches) {
+                val branchCondAst = engine.parse(branch.condition)
+                val branchCondVal = branchCondAst.eval(ctx)
+                
+                if (branchCondVal.asBoolean()) {
+                    result = branch.thenValue.evaluate(engine, ctx, converter)
+                    found = true
+                    break
+                }
+            }
+            
+            if (!found) {
+                // No elseif matched, use else branch
+                result = elseValue?.evaluate(engine, ctx, converter)
+            }
+            
+            result
+        }
     }
 }
-
-
