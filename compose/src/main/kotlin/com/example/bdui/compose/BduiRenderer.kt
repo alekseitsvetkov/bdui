@@ -17,10 +17,55 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * Main entry point for rendering a BDUI document.
+ * Main entry point for rendering a BDUI document with reactive state.
  * 
- * @param document The parsed BDUI document
+ * @param state The reactive state holder for the document
  * @param onAction Callback for handling user actions
+ */
+@Composable
+fun Bdui(
+    state: BduiState,
+    modifier: Modifier = Modifier,
+    onAction: (BduiAction) -> Unit = {}
+) {
+    val engine = remember { ExpressionEngine() }
+    
+    // Create EvalContext from reactive state - this will recompose when variables change
+    val evalContext = EvalContext(state.variables)
+    
+    val ctx = RenderContext(
+        evalContext = evalContext,
+        engine = engine,
+        state = state,
+        onAction = { action ->
+            // Handle built-in actions
+            when (action) {
+                is BduiAction.SetVariable -> {
+                    when (val value = action.value) {
+                        is Boolean -> state.setBoolean(action.name, value)
+                        is Number -> state.setNumber(action.name, value.toDouble())
+                        is String -> state.setString(action.name, value)
+                        else -> {}
+                    }
+                }
+                is BduiAction.ToggleVariable -> {
+                    state.toggleBoolean(action.name)
+                }
+                else -> {}
+            }
+            // Always forward to user callback
+            onAction(action)
+        }
+    )
+    
+    Box(modifier = modifier) {
+        RenderNode(state.document.root, ctx)
+    }
+}
+
+/**
+ * Convenience overload that creates a BduiState internally.
+ * Use this for simple cases where you don't need to control state externally.
  */
 @Composable
 fun Bdui(
@@ -28,21 +73,8 @@ fun Bdui(
     modifier: Modifier = Modifier,
     onAction: (BduiAction) -> Unit = {}
 ) {
-    val engine = remember { ExpressionEngine() }
-    val vars = remember(document) {
-        document.variables.mapValues { (_, v) -> jsonElementToValue(v) }
-    }
-    val ctx = remember(vars, onAction) {
-        RenderContext(
-            evalContext = EvalContext(vars),
-            engine = engine,
-            onAction = onAction
-        )
-    }
-    
-    Box(modifier = modifier) {
-        RenderNode(document.root, ctx)
-    }
+    val state = rememberBduiState(document)
+    Bdui(state = state, modifier = modifier, onAction = onAction)
 }
 
 /**
@@ -182,17 +214,11 @@ private fun RenderText(node: Node, ctx: RenderContext) {
     val visibleDv = visibleJson?.toDynamicBoolean()
     val textColorDv = textColorJson?.toDynamicString()
 
-    val text = remember(node.id, ctx.evalContext) {
-        textDv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() } ?: ""
-    }
-
-    val visible = remember(node.id, ctx.evalContext) {
-        visibleDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
-    }
-    
-    val textColor = remember(node.id, ctx.evalContext) {
-        textColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }?.let { parseColor(it) } ?: Color.Unspecified
-    }
+    // Evaluate dynamically - NO remember() so it recalculates on state change
+    val text = textDv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() } ?: ""
+    val visible = visibleDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
+    val textColor = textColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }
+        ?.let { parseColor(it) } ?: Color.Unspecified
 
     if (!visible) return
 
@@ -222,22 +248,35 @@ private fun RenderButton(node: Node, ctx: RenderContext) {
     val enabledDv = enabledJson?.toDynamicBoolean()
     val backgroundColorDv = backgroundColorJson?.toDynamicString()
 
-    val text = remember(node.id, ctx.evalContext) {
-        textDv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() } ?: ""
-    }
-
-    val enabled = remember(node.id, ctx.evalContext) {
-        enabledDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
-    }
-    
-    val backgroundColor = remember(node.id, ctx.evalContext) {
-        backgroundColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }?.let { parseColor(it) }
-    }
+    // Evaluate dynamically - NO remember() so it recalculates on state change
+    val text = textDv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() } ?: ""
+    val enabled = enabledDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
+    val backgroundColor = backgroundColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }
+        ?.let { parseColor(it) }
     
     val actionId = node.props["actionId"]?.jsonPrimitive?.content
+    
+    // Check for special actions in props
+    val toggleVar = node.props["toggleVariable"]?.jsonPrimitive?.content
+    val setVar = node.props["setVariable"]?.jsonPrimitive?.content
+    val setVarValue = node.props["setVariableValue"]
 
     Button(
         onClick = { 
+            // Handle special variable actions
+            toggleVar?.let { 
+                ctx.onAction(BduiAction.ToggleVariable(it))
+            }
+            setVar?.let { varName ->
+                val value = setVarValue?.let { jsonElementToValue(it) }
+                when (value) {
+                    is Value.Bool -> ctx.onAction(BduiAction.SetVariable(varName, value.v))
+                    is Value.Num -> ctx.onAction(BduiAction.SetVariable(varName, value.v))
+                    is Value.Str -> ctx.onAction(BduiAction.SetVariable(varName, value.v))
+                    else -> {}
+                }
+            }
+            // Always fire click action
             ctx.onAction(BduiAction.Click(node.id, actionId))
         },
         enabled = enabled,
@@ -271,4 +310,3 @@ private fun parseColor(colorString: String): Color? {
         null
     }
 }
-

@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.bdui.compose.Bdui
 import com.example.bdui.compose.BduiAction
+import com.example.bdui.compose.rememberBduiState
 import com.example.bdui.core.BduiJson
 import com.example.bdui.demo.ui.theme.BduiDemoTheme
 
@@ -35,7 +36,7 @@ class MainActivity : ComponentActivity() {
 fun MainScreen() {
     val context = LocalContext.current
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Basic", "Expressions", "Conditional")
+    val tabs = listOf("Basic", "Expressions", "Conditional", "Interactive")
     
     Scaffold(
         topBar = {
@@ -53,7 +54,7 @@ fun MainScreen() {
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            TabRow(selectedTabIndex = selectedTab) {
+            ScrollableTabRow(selectedTabIndex = selectedTab) {
                 tabs.forEachIndexed { index, title ->
                     Tab(
                         selected = selectedTab == index,
@@ -72,20 +73,52 @@ fun MainScreen() {
                 val json = when (selectedTab) {
                     0 -> SampleJsons.BASIC
                     1 -> SampleJsons.EXPRESSIONS
-                    else -> SampleJsons.CONDITIONAL
+                    2 -> SampleJsons.CONDITIONAL
+                    else -> SampleJsons.INTERACTIVE
                 }
                 
+                // Parse document and create reactive state
                 val document = remember(json) { BduiJson.parseDocument(json) }
+                val state = rememberBduiState(document)
                 
                 Bdui(
-                    document = document,
+                    state = state,
                     modifier = Modifier.fillMaxWidth(),
                     onAction = { action ->
                         when (action) {
                             is BduiAction.Click -> {
+                                // Handle specific actions
+                                when (action.actionId) {
+                                    "subscription" -> {
+                                        // Toggle premium status
+                                        state.toggleBoolean("isPremium")
+                                        val newStatus = (state.getVariable("isPremium") as? com.example.bdui.core.Value.Bool)?.v ?: false
+                                        Toast.makeText(
+                                            context,
+                                            if (newStatus) "Upgraded to Premium! ⭐" else "Downgraded to Free",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                    else -> {
+                                        Toast.makeText(
+                                            context,
+                                            "Clicked: ${action.actionId ?: action.nodeId ?: "unknown"}",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            }
+                            is BduiAction.ToggleVariable -> {
                                 Toast.makeText(
                                     context,
-                                    "Clicked: ${action.actionId ?: action.nodeId ?: "unknown"}",
+                                    "Toggled: ${action.name}",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            is BduiAction.SetVariable -> {
+                                Toast.makeText(
+                                    context,
+                                    "Set ${action.name} = ${action.value}",
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -103,5 +136,3 @@ fun MainScreen() {
         }
     }
 }
-
-

@@ -150,7 +150,7 @@ object SampleJsons {
     val CONDITIONAL = """
     {
       "variables": {
-        "isPremium": true,
+        "isPremium": false,
         "userName": "Guest",
         "notificationsEnabled": true,
         "darkMode": false
@@ -261,6 +261,156 @@ object SampleJsons {
       }
     }
     """.trimIndent()
+
+    /**
+     * Interactive example demonstrating reactive state updates.
+     * Buttons can toggle variables and the UI updates automatically.
+     */
+    val INTERACTIVE = """
+    {
+      "variables": {
+        "counter": 0,
+        "isOn": false,
+        "isPremium": false,
+        "selectedColor": "red",
+        "userName": "User"
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 16,
+          "spacing": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "🎮 Interactive Demo",
+              "textSize": 24,
+              "fontWeight": "bold",
+              "textColor": "#6750A4"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "This demo shows reactive state updates",
+              "textSize": 14,
+              "textColor": "#666666"
+            }
+          },
+          {
+            "type": "spacer",
+            "props": { "height": 8 }
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 16,
+              "spacing": 12,
+              "backgroundColor": "#F0F0F0"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Toggle Switch",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": {
+                    "if": "@{ isOn }",
+                    "then": "🟢 Status: ON",
+                    "else": "🔴 Status: OFF"
+                  },
+                  "textSize": 18
+                }
+              },
+              {
+                "type": "button",
+                "props": {
+                  "text": {
+                    "if": "@{ isOn }",
+                    "then": "Turn OFF",
+                    "else": "Turn ON"
+                  },
+                  "toggleVariable": "isOn",
+                  "backgroundColor": {
+                    "if": "@{ isOn }",
+                    "then": "#F44336",
+                    "else": "#4CAF50"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "spacer",
+            "props": { "height": 8 }
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 16,
+              "spacing": 12,
+              "backgroundColor": "#E8F5E9"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Premium Subscription",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": {
+                    "if": "@{ isPremium }",
+                    "then": "⭐ You are a Premium member!",
+                    "else": "📦 You are on the Free plan"
+                  },
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "button",
+                "props": {
+                  "text": {
+                    "if": "@{ isPremium }",
+                    "then": "Cancel Premium",
+                    "else": "Upgrade to Premium"
+                  },
+                  "actionId": "subscription",
+                  "backgroundColor": {
+                    "if": "@{ isPremium }",
+                    "then": "#FF9800",
+                    "else": "#2196F3"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "spacer",
+            "props": { "height": 16 }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "👆 Tap buttons to see reactive updates!",
+              "textSize": 12,
+              "textColor": "#999999"
+            }
+          }
+        ]
+      }
+    }
+    """.trimIndent()
 }
-
-
