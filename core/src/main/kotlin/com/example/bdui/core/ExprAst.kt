@@ -8,6 +8,11 @@ sealed class Expr {
     data class Variable(val name: String) : Expr()
     data class Unary(val op: UnaryOp, val expr: Expr) : Expr()
     data class Binary(val left: Expr, val op: BinaryOp, val right: Expr) : Expr()
+    
+    /**
+     * Ternary conditional expression: condition ? thenExpr : elseExpr
+     */
+    data class Ternary(val condition: Expr, val thenExpr: Expr, val elseExpr: Expr) : Expr()
 }
 
 enum class UnaryOp { 
@@ -95,6 +100,15 @@ fun Expr.eval(ctx: EvalContext): Value = when (this) {
             BinaryOp.DIV -> Value.Num(l.asNumber() / r.asNumber())
             // Modulo follows IEEE 754: x%0 = NaN
             BinaryOp.MOD -> Value.Num(l.asNumber() % r.asNumber())
+        }
+    }
+    is Expr.Ternary -> {
+        // Short-circuit evaluation: only evaluate the branch that's taken
+        val condValue = condition.eval(ctx)
+        if (condValue.asBoolean()) {
+            thenExpr.eval(ctx)
+        } else {
+            elseExpr.eval(ctx)
         }
     }
 }

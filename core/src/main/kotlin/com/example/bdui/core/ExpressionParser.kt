@@ -24,6 +24,10 @@ private enum class TokenType {
     SLASH,      // /
     PERCENT,    // %
     
+    // Ternary operator
+    QUESTION,   // ?
+    COLON,      // :
+    
     // Grouping
     LPAREN,     // (
     RPAREN,     // )
@@ -54,6 +58,8 @@ private class Lexer(private val input: String) {
             '*' -> { pos++; Token(TokenType.STAR, "*") }
             '/' -> { pos++; Token(TokenType.SLASH, "/") }
             '%' -> { pos++; Token(TokenType.PERCENT, "%") }
+            '?' -> { pos++; Token(TokenType.QUESTION, "?") }
+            ':' -> { pos++; Token(TokenType.COLON, ":") }
             '!' -> {
                 if (matchNext('=')) {
                     Token(TokenType.BANGEQ, "!=")
@@ -181,16 +187,20 @@ private class Lexer(private val input: String) {
  * 
  * Grammar (from lowest to highest precedence):
  * ```
- * expression   := orExpr
- * orExpr       := andExpr ( "||" andExpr )*
- * andExpr      := equality ( "&&" equality )*
- * equality     := comparison (("==" | "!=") comparison)*
- * comparison   := additive (("<" | ">" | "<=" | ">=") additive)*
- * additive     := multiplicative (("+" | "-") multiplicative)*
+ * expression     := ternary
+ * ternary        := orExpr ("?" ternary ":" ternary)?
+ * orExpr         := andExpr ( "||" andExpr )*
+ * andExpr        := equality ( "&&" equality )*
+ * equality       := comparison (("==" | "!=") comparison)*
+ * comparison     := additive (("<" | ">" | "<=" | ">=") additive)*
+ * additive       := multiplicative (("+" | "-") multiplicative)*
  * multiplicative := unary (("*" | "/" | "%") unary)*
- * unary        := ("!" | "-") unary | primary
- * primary      := literal | variable | "(" expression ")"
+ * unary          := ("!" | "-") unary | primary
+ * primary        := literal | variable | "(" expression ")"
  * ```
+ * 
+ * Note: Ternary operator is right-associative:
+ * `a ? b : c ? d : e` parses as `a ? b : (c ? d : e)`
  */
 class ExpressionParser {
     private lateinit var tokens: List<Token>
@@ -206,7 +216,7 @@ class ExpressionParser {
         }
         tokens = list
         index = 0
-        val expr = parseOr()
+        val expr = parseTernary()
         expect(TokenType.EOF)
         return expr
     }
@@ -222,6 +232,22 @@ class ExpressionParser {
         }
         index++
         return t
+    }
+
+    // ternary := orExpr ("?" ternary ":" ternary)?
+    // Right-associative
+    private fun parseTernary(): Expr {
+        val condition = parseOr()
+        
+        return if (current().type == TokenType.QUESTION) {
+            consume() // consume '?'
+            val thenExpr = parseTernary() // right-associative
+            expect(TokenType.COLON)
+            val elseExpr = parseTernary() // right-associative
+            Expr.Ternary(condition, thenExpr, elseExpr)
+        } else {
+            condition
+        }
     }
 
     // orExpr := andExpr ( "||" andExpr )*
@@ -348,7 +374,7 @@ class ExpressionParser {
             }
             TokenType.LPAREN -> {
                 consume()
-                val inner = parseOr()
+                val inner = parseTernary() // Allow full expression inside parens
                 expect(TokenType.RPAREN)
                 inner
             }

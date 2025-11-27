@@ -360,7 +360,7 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Interactive example demonstrating reactive state updates.
+     * Interactive example demonstrating reactive state updates and ternary operator.
      * Buttons can toggle variables and the UI updates automatically.
      */
     val INTERACTIVE = """
@@ -370,7 +370,9 @@ object SampleJsons {
         "isOn": false,
         "isPremium": false,
         "selectedColor": "red",
-        "userName": "User"
+        "userName": "User",
+        "score": 75,
+        "temperature": 22
       },
       "root": {
         "type": "column",
@@ -490,6 +492,66 @@ object SampleJsons {
                     "then": "#FF9800",
                     "else": "#2196F3"
                   }
+                }
+              }
+            ]
+          },
+          {
+            "type": "spacer",
+            "props": { "height": 8 }
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 16,
+              "spacing": 12,
+              "backgroundColor": "#E8EAF6"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🎯 Ternary Operator Examples",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Score: \" + score }",
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ score >= 90 ? \"Grade: A 🌟\" : score >= 70 ? \"Grade: B 👍\" : score >= 50 ? \"Grade: C\" : \"Grade: F 😢\" }",
+                  "textSize": 16,
+                  "fontWeight": "bold",
+                  "textColor": "@{ score >= 70 ? \"#4CAF50\" : \"#F44336\" }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Temperature: \" + temperature + \"°C\" }",
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ temperature > 30 ? \"🔥 Hot!\" : temperature > 20 ? \"☀️ Nice\" : temperature > 10 ? \"🌤️ Cool\" : \"❄️ Cold\" }",
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Status: \" + (isOn ? \"Active\" : \"Inactive\") + \" | Plan: \" + (isPremium ? \"Premium\" : \"Free\") }",
+                  "textSize": 12,
+                  "textColor": "#666666"
                 }
               }
             ]
