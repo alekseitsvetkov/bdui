@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
 fun MainScreen() {
     val context = LocalContext.current
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Basic", "Expressions", "Conditional", "Interactive", "Scoped", "Animated", "Functions", "Lists")
+    val tabs = listOf("Basic", "Expressions", "Conditional", "Interactive", "Scoped", "Animated", "Functions", "Lists", "Images")
     
     Scaffold(
         topBar = {
@@ -78,7 +78,8 @@ fun MainScreen() {
                     4 -> SampleJsons.SCOPED
                     5 -> SampleJsons.ANIMATED
                     6 -> SampleJsons.FUNCTIONS
-                    else -> SampleJsons.LISTS
+                    7 -> SampleJsons.LISTS
+                    else -> SampleJsons.IMAGES
                 }
                 
                 // Parse document and create reactive state

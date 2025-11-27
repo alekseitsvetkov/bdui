@@ -6,17 +6,22 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.SubcomposeAsyncImage
 import com.example.bdui.core.*
 import kotlinx.serialization.json.*
 
@@ -115,6 +120,7 @@ fun RenderNode(node: Node, ctx: RenderContext) {
         "text" -> RenderText(node, scopedCtx)
         "button" -> RenderButton(node, scopedCtx)
         "spacer" -> RenderSpacer(node, scopedCtx)
+        "image" -> RenderImage(node, scopedCtx)
         "animated_box" -> RenderAnimatedBox(node, scopedCtx)
         "lazy_column" -> RenderLazyColumn(node, scopedCtx)
         "lazy_row" -> RenderLazyRow(node, scopedCtx)
@@ -524,6 +530,108 @@ private fun RenderSpacer(node: Node, ctx: RenderContext) {
 // ============================================================================
 // Content Components
 // ============================================================================
+
+/**
+ * Renders an Image from URL with loading and error states.
+ * 
+ * Props:
+ * - src: URL of the image (required, supports expressions)
+ * - width: Width in dp (optional)
+ * - height: Height in dp (optional)
+ * - contentScale: "crop", "fit", "fillWidth", "fillHeight", "inside", "none" (default: "fit")
+ * - cornerRadius: Corner radius in dp (optional)
+ * - placeholder: Placeholder text while loading (optional)
+ * - alpha: Opacity 0.0-1.0 (optional, supports expressions)
+ * - visible: Visibility (optional, supports expressions)
+ */
+@Composable
+private fun RenderImage(node: Node, ctx: RenderContext) {
+    val srcJson = node.props["src"] ?: return
+    val widthJson = node.props["width"]
+    val heightJson = node.props["height"]
+    val visibleJson = node.props["visible"]
+    val alphaJson = node.props["alpha"]
+    val cornerRadiusJson = node.props["cornerRadius"]
+    
+    // Evaluate dynamic values
+    val srcDv = srcJson.toDynamicString()
+    val widthDv = widthJson?.toDynamicInt()
+    val heightDv = heightJson?.toDynamicInt()
+    val visibleDv = visibleJson?.toDynamicBoolean()
+    val alphaDv = alphaJson?.toDynamicDouble()
+    val cornerRadiusDv = cornerRadiusJson?.toDynamicInt()
+    
+    val src = srcDv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() } ?: return
+    val width = widthDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
+    val height = heightDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
+    val visible = visibleDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
+    val alpha = (alphaDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber() } ?: 1.0).toFloat()
+    val cornerRadius = cornerRadiusDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() } ?: 0
+    
+    // Parse content scale
+    val contentScale = when (node.props["contentScale"]?.jsonPrimitive?.content) {
+        "crop" -> ContentScale.Crop
+        "fit" -> ContentScale.Fit
+        "fillWidth" -> ContentScale.FillWidth
+        "fillHeight" -> ContentScale.FillHeight
+        "inside" -> ContentScale.Inside
+        "none" -> ContentScale.None
+        "fillBounds" -> ContentScale.FillBounds
+        else -> ContentScale.Fit
+    }
+    
+    val placeholderText = node.props["placeholder"]?.jsonPrimitive?.content
+    
+    if (!visible) return
+    
+    // Animation configs
+    val alphaAnimConfig = parseAnimationConfig(node.animations["alpha"])
+    val animatedAlpha = animateFloatValue(alpha, alphaAnimConfig).value
+    
+    // Default size for loading/error states when dimensions not specified
+    val defaultSize = 48
+    val effectiveWidth = width ?: defaultSize
+    val effectiveHeight = height ?: defaultSize
+    
+    SubcomposeAsyncImage(
+        model = src,
+        contentDescription = node.props["contentDescription"]?.jsonPrimitive?.content,
+        contentScale = contentScale,
+        modifier = Modifier
+            .then(if (width != null) Modifier.width(width.dp) else Modifier)
+            .then(if (height != null) Modifier.height(height.dp) else Modifier)
+            .then(if (cornerRadius > 0) Modifier.clip(RoundedCornerShape(cornerRadius.dp)) else Modifier)
+            .alpha(animatedAlpha),
+        loading = {
+            Box(
+                modifier = Modifier
+                    .width(effectiveWidth.dp)
+                    .height(effectiveHeight.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                if (placeholderText != null) {
+                    Text(text = placeholderText, color = Color.Gray)
+                } else {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.dp
+                    )
+                }
+            }
+        },
+        error = {
+            Box(
+                modifier = Modifier
+                    .width(effectiveWidth.dp)
+                    .height(effectiveHeight.dp)
+                    .background(Color.LightGray),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = "⚠️", fontSize = 24.sp)
+            }
+        }
+    )
+}
 
 @Composable
 private fun RenderText(node: Node, ctx: RenderContext) {

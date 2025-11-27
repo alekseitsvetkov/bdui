@@ -71,6 +71,7 @@ bdui/
 | `lazy_row`     | Ленивый горизонтальный список    |
 | `text`         | Текст с анимациями               |
 | `button`       | Кнопка с actions                 |
+| `image`        | Изображение из URL               |
 | `spacer`       | Пустое пространство              |
 | `animated_box` | Box с полной поддержкой анимаций |
 
@@ -395,9 +396,80 @@ fun MyScreen() {
 
 ---
 
+## 🖼️ Image компонент
+
+### Базовое использование
+
+```json
+{
+  "type": "image",
+  "props": {
+    "src": "https://example.com/photo.jpg",
+    "width": 200,
+    "height": 150,
+    "contentScale": "crop",
+    "cornerRadius": 12
+  }
+}
+```
+
+### Свойства
+
+| Свойство | Тип | Описание |
+|----------|-----|----------|
+| `src` | String | URL изображения (поддерживает выражения) |
+| `width` | Int | Ширина в dp |
+| `height` | Int | Высота в dp |
+| `contentScale` | String | Масштабирование: `crop`, `fit`, `fillBounds`, `fillWidth`, `fillHeight`, `inside`, `none` |
+| `cornerRadius` | Int | Радиус скругления углов в dp |
+| `alpha` | Float | Прозрачность 0.0-1.0 |
+| `visible` | Boolean | Видимость |
+| `placeholder` | String | Текст при загрузке |
+| `contentDescription` | String | Описание для accessibility |
+
+### Динамические изображения
+
+```json
+{
+  "type": "image",
+  "props": {
+    "src": "@{ \"https://api.example.com/images/\" + item.id }",
+    "visible": "@{ showImages }",
+    "alpha": "@{ imageOpacity }"
+  },
+  "animations": {
+    "alpha": { "duration": 300 }
+  }
+}
+```
+
+### В галерее (LazyRow)
+
+```json
+{
+  "type": "lazy_row",
+  "props": {
+    "items": "@{ photos }",
+    "spacing": 8
+  },
+  "children": [{
+    "type": "image",
+    "props": {
+      "src": "@{ item.url }",
+      "width": 120,
+      "height": 90,
+      "contentScale": "crop",
+      "cornerRadius": 8
+    }
+  }]
+}
+```
+
+---
+
 ## 📊 Демо-приложение
 
-8 вкладок с примерами:
+9 вкладок с примерами:
 
 1. **Basic** — базовые компоненты
 2. **Expressions** — математика и сравнения
@@ -407,6 +479,7 @@ fun MyScreen() {
 6. **Animated** — анимации
 7. **Functions** — встроенные функции
 8. **Lists** — lazy списки с data binding
+9. **Images** — загрузка изображений из сети
 
 ---
 

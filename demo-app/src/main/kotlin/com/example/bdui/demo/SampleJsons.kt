@@ -1667,4 +1667,420 @@ object SampleJsons {
       }
     }
     """.trimIndent()
+
+    /**
+     * Example demonstrating Image component.
+     */
+    val IMAGES = """
+    {
+      "variables": {
+        "selectedImage": 0,
+        "showImage": true,
+        "imageOpacity": 1.0
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 16,
+          "spacing": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "🖼️ Image Component Demo",
+              "textSize": 24,
+              "fontWeight": "bold"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "📷 Basic Images",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "horizontalArrangement": "center"
+                },
+                "children": [
+                  {
+                    "type": "image",
+                    "props": {
+                      "src": "https://www.placebear.com/g/200/150",
+                      "width": 100,
+                      "height": 75,
+                      "contentScale": "crop",
+                      "cornerRadius": 8
+                    }
+                  },
+                  {
+                    "type": "image",
+                    "props": {
+                      "src": "https://www.placebear.com/g/200/150",
+                      "width": 100,
+                      "height": 75,
+                      "contentScale": "crop",
+                      "cornerRadius": 8
+                    }
+                  },
+                  {
+                    "type": "image",
+                    "props": {
+                      "src": "https://www.placebear.com/g/200/150",
+                      "width": 100,
+                      "height": 75,
+                      "contentScale": "crop",
+                      "cornerRadius": 8
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🎨 Content Scale Modes",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 4,
+                      "horizontalAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "src": "https://www.placebear.com/g/200/150",
+                          "width": 80,
+                          "height": 80,
+                          "contentScale": "crop",
+                          "cornerRadius": 4
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "crop",
+                          "textSize": 10
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 4,
+                      "horizontalAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "src": "https://www.placebear.com/g/200/150",
+                          "width": 80,
+                          "height": 80,
+                          "contentScale": "fit",
+                          "cornerRadius": 4
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "fit",
+                          "textSize": 10
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 4,
+                      "horizontalAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "src": "https://www.placebear.com/g/200/150",
+                          "width": 80,
+                          "height": 80,
+                          "contentScale": "fillBounds",
+                          "cornerRadius": 4
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "fillBounds",
+                          "textSize": 10
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 4,
+                      "horizontalAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "src": "https://www.placebear.com/g/200/150",
+                          "width": 80,
+                          "height": 80,
+                          "contentScale": "inside",
+                          "cornerRadius": 4
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "inside",
+                          "textSize": 10
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🔄 Dynamic Images",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "image",
+                "props": {
+                  "src": "@{ \"https://placebear.com/\" + (300 + selectedImage * 10) + \"/\" + (150 + selectedImage * 5) }",
+                  "width": 300,
+                  "height": 150,
+                  "contentScale": "crop",
+                  "cornerRadius": 12,
+                  "visible": "@{ showImage }",
+                  "alpha": "@{ imageOpacity }"
+                },
+                "animations": {
+                  "alpha": { "duration": 300 }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "Prev",
+                      "setVariable": "selectedImage",
+                      "setVariableValue": "@{ max(0, selectedImage - 1) }"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "Next",
+                      "setVariable": "selectedImage",
+                      "setVariableValue": "@{ selectedImage + 1 }"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "@{ showImage ? \"Hide\" : \"Show\" }",
+                      "toggleVariable": "showImage"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Image #\" + (selectedImage + 1) }",
+                  "textSize": 12,
+                  "textColor": "#666666"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🎭 Corner Radius Variants",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "horizontalArrangement": "center"
+                },
+                "children": [
+                  {
+                    "type": "image",
+                    "props": {
+                      "src": "https://www.placebear.com/g/200/150",
+                      "width": 60,
+                      "height": 60,
+                      "contentScale": "crop",
+                      "cornerRadius": 0
+                    }
+                  },
+                  {
+                    "type": "image",
+                    "props": {
+                      "src": "https://www.placebear.com/g/200/150",
+                      "width": 60,
+                      "height": 60,
+                      "contentScale": "crop",
+                      "cornerRadius": 8
+                    }
+                  },
+                  {
+                    "type": "image",
+                    "props": {
+                      "src": "https://www.placebear.com/g/200/150",
+                      "width": 60,
+                      "height": 60,
+                      "contentScale": "crop",
+                      "cornerRadius": 16
+                    }
+                  },
+                  {
+                    "type": "image",
+                    "props": {
+                      "src": "https://www.placebear.com/g/200/150",
+                      "width": 60,
+                      "height": 60,
+                      "contentScale": "crop",
+                      "cornerRadius": 30
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "0dp → 8dp → 16dp → 30dp (circle)",
+                  "textSize": 12,
+                  "textColor": "#666666"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "📋 Image Gallery (LazyRow)",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "lazy_row",
+                "props": {
+                  "items": [
+                    {"id": 1, "url": "https://www.placebear.com/g/200/150"},
+                    {"id": 2, "url": "https://www.placebear.com/g/200/150"},
+                    {"id": 3, "url": "https://www.placebear.com/g/200/150"},
+                    {"id": 4, "url": "https://www.placebear.com/g/200/150"},
+                    {"id": 5, "url": "https://www.placebear.com/g/200/150"},
+                    {"id": 6, "url": "https://www.placebear.com/g/200/150"}
+                  ],
+                  "spacing": 8,
+                  "padding": 4
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 4,
+                      "horizontalAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "src": "@{ item.url }",
+                          "width": 120,
+                          "height": 90,
+                          "contentScale": "crop",
+                          "cornerRadius": 8
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ \"Photo #\" + item.id }",
+                          "textSize": 11,
+                          "textColor": "#666666"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+    """.trimIndent()
 }
