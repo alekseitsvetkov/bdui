@@ -78,17 +78,39 @@ fun Bdui(
 }
 
 /**
+ * Creates a new RenderContext with scoped variables from a node.
+ * Local variables shadow parent variables with the same name.
+ */
+private fun RenderContext.withScopedVariables(node: Node): RenderContext {
+    if (node.variables.isEmpty()) {
+        return this
+    }
+    
+    // Convert node's local variables to Values
+    val localVars = node.variables.mapValues { (_, v) -> jsonElementToValue(v) }
+    
+    // Create new EvalContext that extends parent with local variables
+    val scopedEvalContext = evalContext.withAdditional(localVars)
+    
+    return copy(evalContext = scopedEvalContext)
+}
+
+/**
  * Renders a single Node based on its type.
+ * If the node has local variables, they are scoped to this node and its children.
  */
 @Composable
 fun RenderNode(node: Node, ctx: RenderContext) {
+    // Apply scoped variables if present
+    val scopedCtx = ctx.withScopedVariables(node)
+    
     when (node.type) {
-        "column" -> RenderColumn(node, ctx)
-        "row" -> RenderRow(node, ctx)
-        "box" -> RenderBox(node, ctx)
-        "text" -> RenderText(node, ctx)
-        "button" -> RenderButton(node, ctx)
-        "spacer" -> RenderSpacer(node)
+        "column" -> RenderColumn(node, scopedCtx)
+        "row" -> RenderRow(node, scopedCtx)
+        "box" -> RenderBox(node, scopedCtx)
+        "text" -> RenderText(node, scopedCtx)
+        "button" -> RenderButton(node, scopedCtx)
+        "spacer" -> RenderSpacer(node, scopedCtx)
         else -> {
             // Unknown type - render nothing but could log a warning
         }
@@ -189,9 +211,20 @@ private fun RenderBox(node: Node, ctx: RenderContext) {
 }
 
 @Composable
-private fun RenderSpacer(node: Node) {
-    val height = node.props["height"]?.jsonPrimitive?.intOrNull
-    val width = node.props["width"]?.jsonPrimitive?.intOrNull
+private fun RenderSpacer(node: Node, ctx: RenderContext) {
+    val heightJson = node.props["height"]
+    val widthJson = node.props["width"]
+    
+    // Support dynamic height/width via expressions
+    val height = heightJson?.let { json ->
+        val dv = json.toDynamicInt()
+        dv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
+    }
+    
+    val width = widthJson?.let { json ->
+        val dv = json.toDynamicInt()
+        dv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
+    }
     
     Spacer(
         modifier = Modifier

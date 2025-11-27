@@ -651,4 +651,234 @@ object SampleJsons {
       }
     }
     """.trimIndent()
+
+    /**
+     * Example demonstrating scoped variables.
+     * Each component can define local variables that shadow parent variables.
+     */
+    val SCOPED = """
+    {
+      "variables": {
+        "globalColor": "#6750A4",
+        "globalName": "Global Scope",
+        "sharedVar": "From Root"
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 16,
+          "spacing": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "🌍 Scoped Variables Demo",
+              "textSize": 24,
+              "fontWeight": "bold",
+              "textColor": "@{ globalColor }"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "@{ \"Root level: sharedVar = \" + sharedVar }",
+              "textSize": 14
+            }
+          },
+          {
+            "type": "column",
+            "variables": {
+              "localTitle": "Card A",
+              "localColor": "#E91E63",
+              "sharedVar": "Shadowed in Card A"
+            },
+            "props": {
+              "padding": 16,
+              "spacing": 8,
+              "backgroundColor": "#FCE4EC"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"📦 \" + localTitle }",
+                  "textSize": 18,
+                  "fontWeight": "bold",
+                  "textColor": "@{ localColor }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Local: localColor = \" + localColor }",
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Shadowed: sharedVar = \" + sharedVar }",
+                  "textSize": 14,
+                  "textColor": "#E91E63"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Parent access: globalName = \" + globalName }",
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "column",
+                "variables": {
+                  "nestedVar": "Deeply Nested",
+                  "sharedVar": "Shadowed Again!"
+                },
+                "props": {
+                  "padding": 12,
+                  "spacing": 4,
+                  "backgroundColor": "#F8BBD9"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🔸 Nested Scope",
+                      "textSize": 14,
+                      "fontWeight": "medium"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "@{ \"nestedVar = \" + nestedVar }",
+                      "textSize": 12
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "@{ \"sharedVar = \" + sharedVar }",
+                      "textSize": 12,
+                      "textColor": "#AD1457"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "@{ \"Can still see: localTitle = \" + localTitle }",
+                      "textSize": 12
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "variables": {
+              "localTitle": "Card B",
+              "localColor": "#2196F3",
+              "itemPrice": 29.99,
+              "itemCount": 3
+            },
+            "props": {
+              "padding": 16,
+              "spacing": 8,
+              "backgroundColor": "#E3F2FD"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"📦 \" + localTitle }",
+                  "textSize": 18,
+                  "fontWeight": "bold",
+                  "textColor": "@{ localColor }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Different local: localColor = \" + localColor }",
+                  "textSize": 14
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Original: sharedVar = \" + sharedVar }",
+                  "textSize": 14,
+                  "textColor": "#1976D2"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Calculation: \" + itemCount + \" × $\" + itemPrice + \" = $\" + (itemCount * itemPrice) }",
+                  "textSize": 14,
+                  "fontWeight": "medium"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "@{ \"Back at root: sharedVar = \" + sharedVar }",
+              "textSize": 14,
+              "textColor": "#4CAF50"
+            }
+          },
+          {
+            "type": "spacer",
+            "props": { "height": 8 }
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 12,
+              "backgroundColor": "#EEEEEE"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "💡 How Scoping Works:",
+                  "textSize": 14,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "• Children can access parent variables",
+                  "textSize": 12,
+                  "textColor": "#666666"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "• Local variables shadow parent variables",
+                  "textSize": 12,
+                  "textColor": "#666666"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "• Sibling scopes are isolated from each other",
+                  "textSize": 12,
+                  "textColor": "#666666"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+    """.trimIndent()
 }
