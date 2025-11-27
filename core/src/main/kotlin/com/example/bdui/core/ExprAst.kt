@@ -18,6 +18,16 @@ sealed class Expr {
      * Function call expression: functionName(arg1, arg2, ...)
      */
     data class FunctionCall(val name: String, val args: List<Expr>) : Expr()
+    
+    /**
+     * Member access expression: object.field or object["field"]
+     */
+    data class MemberAccess(val obj: Expr, val member: String) : Expr()
+    
+    /**
+     * Index access expression: array[index]
+     */
+    data class IndexAccess(val obj: Expr, val index: Expr) : Expr()
 }
 
 enum class UnaryOp { 
@@ -119,6 +129,50 @@ fun Expr.eval(ctx: EvalContext): Value = when (this) {
     is Expr.FunctionCall -> {
         val evaluatedArgs = args.map { it.eval(ctx) }
         evaluateBuiltinFunction(name, evaluatedArgs)
+    }
+    is Expr.MemberAccess -> {
+        val objValue = obj.eval(ctx)
+        when (objValue) {
+            is Value.Obj -> objValue.get(member)
+            is Value.Str -> {
+                // String properties
+                when (member) {
+                    "length" -> Value.Num(objValue.v.length.toDouble())
+                    else -> Value.Null
+                }
+            }
+            is Value.Arr -> {
+                // Array properties
+                when (member) {
+                    "length", "size" -> Value.Num(objValue.size.toDouble())
+                    "first" -> objValue.get(0)
+                    "last" -> objValue.get(objValue.size - 1)
+                    else -> Value.Null
+                }
+            }
+            else -> Value.Null
+        }
+    }
+    is Expr.IndexAccess -> {
+        val objValue = obj.eval(ctx)
+        val indexValue = index.eval(ctx)
+        when (objValue) {
+            is Value.Arr -> objValue.get(indexValue.asNumber().toInt())
+            is Value.Obj -> {
+                // Allow obj["field"] syntax
+                objValue.get(indexValue.asString())
+            }
+            is Value.Str -> {
+                // String indexing
+                val idx = indexValue.asNumber().toInt()
+                if (idx >= 0 && idx < objValue.v.length) {
+                    Value.Str(objValue.v[idx].toString())
+                } else {
+                    Value.Null
+                }
+            }
+            else -> Value.Null
+        }
     }
 }
 

@@ -3,6 +3,9 @@ package com.example.bdui.compose
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -15,8 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.bdui.core.*
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.*
 
 /**
  * Main entry point for rendering a BDUI document with reactive state.
@@ -114,6 +116,8 @@ fun RenderNode(node: Node, ctx: RenderContext) {
         "button" -> RenderButton(node, scopedCtx)
         "spacer" -> RenderSpacer(node, scopedCtx)
         "animated_box" -> RenderAnimatedBox(node, scopedCtx)
+        "lazy_column" -> RenderLazyColumn(node, scopedCtx)
+        "lazy_row" -> RenderLazyRow(node, scopedCtx)
         else -> {
             // Unknown type - render nothing but could log a warning
         }
@@ -134,7 +138,12 @@ private fun RenderColumn(node: Node, ctx: RenderContext) {
         else -> Alignment.Start
     }
     
-    val backgroundColor = node.props["backgroundColor"]?.let { parseColor(it.jsonPrimitive.content) }
+    // Support dynamic backgroundColor expressions
+    val backgroundColorJson = node.props["backgroundColor"]
+    val backgroundColor = backgroundColorJson?.let {
+        val dv = it.toDynamicString()
+        dv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }?.let { colorStr -> parseColor(colorStr) }
+    }
     
     Column(
         modifier = Modifier
@@ -168,7 +177,12 @@ private fun RenderRow(node: Node, ctx: RenderContext) {
         else -> Arrangement.spacedBy(spacing.dp)
     }
     
-    val backgroundColor = node.props["backgroundColor"]?.let { parseColor(it.jsonPrimitive.content) }
+    // Support dynamic backgroundColor expressions
+    val backgroundColorJson = node.props["backgroundColor"]
+    val backgroundColor = backgroundColorJson?.let {
+        val dv = it.toDynamicString()
+        dv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }?.let { colorStr -> parseColor(colorStr) }
+    }
     
     Row(
         modifier = Modifier
@@ -181,6 +195,159 @@ private fun RenderRow(node: Node, ctx: RenderContext) {
         node.children.forEach { child ->
             RenderNode(child, ctx)
         }
+    }
+}
+
+/**
+ * Renders a LazyColumn with either:
+ * - Static children (renders all children lazily)
+ * - Data-driven items (uses "items" prop with "itemTemplate" child)
+ * 
+ * Data-driven example:
+ * ```json
+ * {
+ *   "type": "lazy_column",
+ *   "props": {
+ *     "items": "@{ users }",  // or direct array: [{"name": "A"}, {"name": "B"}]
+ *     "spacing": 8
+ *   },
+ *   "children": [{
+ *     "type": "text",
+ *     "props": { "text": "@{ item.name } (index: @{ index })" }
+ *   }]
+ * }
+ * ```
+ */
+@Composable
+private fun RenderLazyColumn(node: Node, ctx: RenderContext) {
+    val padding = node.props["padding"]?.jsonPrimitive?.intOrNull ?: 0
+    val spacing = node.props["spacing"]?.jsonPrimitive?.intOrNull ?: 0
+    val height = node.props["height"]?.jsonPrimitive?.intOrNull
+    val maxHeight = node.props["maxHeight"]?.jsonPrimitive?.intOrNull ?: 300 // Default max height
+    val backgroundColor = node.props["backgroundColor"]?.let { parseColor(it.jsonPrimitive.content) }
+    val horizontalAlignment = when (node.props["horizontalAlignment"]?.jsonPrimitive?.content) {
+        "center" -> Alignment.CenterHorizontally
+        "end" -> Alignment.End
+        else -> Alignment.Start
+    }
+    
+    // Check if this is data-driven (has "items" prop) or static children
+    val itemsJson = node.props["items"]
+    
+    LazyColumn(
+        modifier = Modifier
+            .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
+            .padding(padding.dp)
+            .fillMaxWidth()
+            // Must have bounded height - use explicit height or maxHeight constraint
+            .then(if (height != null) Modifier.height(height.dp) else Modifier.heightIn(max = maxHeight.dp)),
+        verticalArrangement = Arrangement.spacedBy(spacing.dp),
+        horizontalAlignment = horizontalAlignment
+    ) {
+        if (itemsJson != null && node.children.isNotEmpty()) {
+            // Data-driven mode: render template for each item
+            val items = resolveItemsArray(itemsJson, ctx)
+            val template = node.children.first() // Use first child as template
+            
+            itemsIndexed(items) { index, itemData ->
+                // Create scoped context with item and index variables
+                val itemVars = mapOf(
+                    "item" to itemData,
+                    "index" to Value.Num(index.toDouble())
+                )
+                val itemCtx = ctx.copy(evalContext = ctx.evalContext.withAdditional(itemVars))
+                RenderNode(template, itemCtx)
+            }
+        } else {
+            // Static mode: render children lazily
+            items(node.children.size) { index ->
+                RenderNode(node.children[index], ctx)
+            }
+        }
+    }
+}
+
+/**
+ * Renders a LazyRow with either static children or data-driven items.
+ */
+@Composable
+private fun RenderLazyRow(node: Node, ctx: RenderContext) {
+    val padding = node.props["padding"]?.jsonPrimitive?.intOrNull ?: 0
+    val spacing = node.props["spacing"]?.jsonPrimitive?.intOrNull ?: 0
+    val backgroundColor = node.props["backgroundColor"]?.let { parseColor(it.jsonPrimitive.content) }
+    val verticalAlignment = when (node.props["verticalAlignment"]?.jsonPrimitive?.content) {
+        "center" -> Alignment.CenterVertically
+        "bottom" -> Alignment.Bottom
+        else -> Alignment.Top
+    }
+    
+    val itemsJson = node.props["items"]
+    
+    LazyRow(
+        modifier = Modifier
+            .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
+            .padding(padding.dp)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(spacing.dp),
+        verticalAlignment = verticalAlignment
+    ) {
+        if (itemsJson != null && node.children.isNotEmpty()) {
+            val items = resolveItemsArray(itemsJson, ctx)
+            val template = node.children.first()
+            
+            itemsIndexed(items) { index, itemData ->
+                val itemVars = mapOf(
+                    "item" to itemData,
+                    "index" to Value.Num(index.toDouble())
+                )
+                val itemCtx = ctx.copy(evalContext = ctx.evalContext.withAdditional(itemVars))
+                RenderNode(template, itemCtx)
+            }
+        } else {
+            items(node.children.size) { index ->
+                RenderNode(node.children[index], ctx)
+            }
+        }
+    }
+}
+
+/**
+ * Resolves items array from JSON - can be a direct array or an expression referencing a variable.
+ */
+private fun resolveItemsArray(itemsJson: JsonElement, ctx: RenderContext): List<Value> {
+    return when (itemsJson) {
+        is JsonArray -> {
+            // Direct array in JSON
+            itemsJson.map { element ->
+                jsonElementToValue(element)
+            }
+        }
+        is JsonPrimitive -> {
+            // Could be an expression like "@{ users }"
+            val content = itemsJson.content
+            if (content.startsWith("@{") && content.endsWith("}")) {
+                val expr = content.removePrefix("@{").removeSuffix("}").trim()
+                val result = ctx.engine.evaluate(expr, ctx.evalContext)
+                when (result) {
+                    is Value.Arr -> result.items
+                    is Value.Str -> result.v.split(",").map { Value.Str(it.trim()) }
+                    else -> listOf(result)
+                }
+            } else {
+                // Plain variable name
+                val value = ctx.evalContext.resolve(content)
+                when (value) {
+                    is Value.Arr -> value.items
+                    is Value.Str -> value.v.split(",").map { Value.Str(it.trim()) }
+                    else -> listOf(value)
+                }
+            }
+        }
+        is JsonObject -> {
+            // Could be a more complex structure - for now treat as single item
+            listOf(jsonElementToValue(itemsJson))
+        }
+        else -> emptyList()
     }
 }
 

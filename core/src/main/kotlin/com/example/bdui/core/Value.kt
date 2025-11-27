@@ -22,12 +22,37 @@ sealed class Value {
         override fun hashCode(): Int = v.hashCode()
     }
     
+    /**
+     * Object value - a map of string keys to Value instances.
+     * Supports dot notation access in expressions: item.name, item.price
+     */
+    class Obj(val fields: Map<String, Value>) : Value() {
+        override fun equals(other: Any?): Boolean = other is Obj && fields == other.fields
+        override fun hashCode(): Int = fields.hashCode()
+        
+        fun get(key: String): Value = fields[key] ?: Null
+    }
+    
+    /**
+     * Array value - a list of Values.
+     * Useful for list data binding.
+     */
+    class Arr(val items: List<Value>) : Value() {
+        override fun equals(other: Any?): Boolean = other is Arr && items == other.items
+        override fun hashCode(): Int = items.hashCode()
+        
+        fun get(index: Int): Value = items.getOrNull(index) ?: Null
+        val size: Int get() = items.size
+    }
+    
     data object Null : Value()
 
     override fun toString(): String = when (this) {
         is Bool -> v.toString()
         is Num -> if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString()
         is Str -> v
+        is Obj -> fields.entries.joinToString(", ", "{", "}") { "${it.key}: ${it.value}" }
+        is Arr -> items.joinToString(", ", "[", "]") { it.toString() }
         Null -> "null"
     }
     
@@ -35,6 +60,8 @@ sealed class Value {
         is Bool -> v
         is Num -> v != 0.0
         is Str -> v.isNotEmpty()
+        is Obj -> fields.isNotEmpty()
+        is Arr -> items.isNotEmpty()
         Null -> false
     }
     
@@ -44,6 +71,8 @@ sealed class Value {
         is Num -> v
         is Str -> v.toDoubleOrNull() ?: 0.0
         is Bool -> if (v) 1.0 else 0.0
+        is Obj -> 0.0
+        is Arr -> items.size.toDouble()
         Null -> 0.0
     }
 }

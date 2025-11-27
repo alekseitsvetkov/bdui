@@ -33,6 +33,11 @@ private enum class TokenType {
     RPAREN,     // )
     COMMA,      // ,
     
+    // Member access
+    DOT,        // .
+    LBRACKET,   // [
+    RBRACKET,   // ]
+    
     // End of input
     EOF
 }
@@ -54,7 +59,10 @@ private class Lexer(private val input: String) {
         return when (c) {
             '(' -> { pos++; Token(TokenType.LPAREN, "(") }
             ')' -> { pos++; Token(TokenType.RPAREN, ")") }
+            '[' -> { pos++; Token(TokenType.LBRACKET, "[") }
+            ']' -> { pos++; Token(TokenType.RBRACKET, "]") }
             ',' -> { pos++; Token(TokenType.COMMA, ",") }
+            '.' -> { pos++; Token(TokenType.DOT, ".") }
             '+' -> { pos++; Token(TokenType.PLUS, "+") }
             '-' -> { pos++; Token(TokenType.MINUS, "-") }
             '*' -> { pos++; Token(TokenType.STAR, "*") }
@@ -359,7 +367,7 @@ class ExpressionParser {
     // functionCall := IDENT "(" (expression ("," expression)*)? ")"
     private fun parsePrimary(): Expr {
         val t = current()
-        return when (t.type) {
+        var expr = when (t.type) {
             TokenType.TRUE -> {
                 consume()
                 Expr.Literal(Value.Bool(true))
@@ -393,6 +401,35 @@ class ExpressionParser {
             }
             else -> throw RuntimeException("Unexpected token in expression: ${t.type}")
         }
+        
+        // Parse postfix operators: .member, [index]
+        expr = parsePostfix(expr)
+        
+        return expr
+    }
+    
+    // postfix := primary (("." IDENT) | ("[" expression "]"))*
+    private fun parsePostfix(expr: Expr): Expr {
+        var result = expr
+        
+        while (true) {
+            when (current().type) {
+                TokenType.DOT -> {
+                    consume() // consume '.'
+                    val memberToken = expect(TokenType.IDENT)
+                    result = Expr.MemberAccess(result, memberToken.text)
+                }
+                TokenType.LBRACKET -> {
+                    consume() // consume '['
+                    val indexExpr = parseTernary()
+                    expect(TokenType.RBRACKET)
+                    result = Expr.IndexAccess(result, indexExpr)
+                }
+                else -> break
+            }
+        }
+        
+        return result
     }
     
     // functionCall := "(" (expression ("," expression)*)? ")"

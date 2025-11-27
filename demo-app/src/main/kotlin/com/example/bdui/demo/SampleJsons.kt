@@ -1406,4 +1406,265 @@ object SampleJsons {
       }
     }
     """.trimIndent()
+
+    /**
+     * Example demonstrating lazy lists with data binding.
+     */
+    val LISTS = """
+    {
+      "variables": {
+        "users": [
+          {"name": "Alice", "role": "Admin", "active": true},
+          {"name": "Bob", "role": "User", "active": true},
+          {"name": "Charlie", "role": "User", "active": false},
+          {"name": "Diana", "role": "Moderator", "active": true},
+          {"name": "Eve", "role": "User", "active": true}
+        ],
+        "products": [
+          {"title": "MacBook Pro", "price": 1999.99, "stock": 5},
+          {"title": "iPhone 15", "price": 999.99, "stock": 15},
+          {"title": "AirPods Pro", "price": 249.99, "stock": 50},
+          {"title": "iPad Air", "price": 599.99, "stock": 8},
+          {"title": "Apple Watch", "price": 399.99, "stock": 20}
+        ],
+        "colors": ["#E91E63", "#2196F3", "#4CAF50", "#FF9800", "#9C27B0"]
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 16,
+          "spacing": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "📋 Lazy Lists Demo",
+              "textSize": 24,
+              "fontWeight": "bold"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "👥 Users (LazyColumn with objects)",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "lazy_column",
+                "props": {
+                  "items": "@{ users }",
+                  "spacing": 8,
+                  "backgroundColor": "#F5F5F5",
+                  "padding": 8,
+                  "maxHeight": 250
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "padding": 12,
+                      "backgroundColor": "@{ item.active ? \"#E8F5E9\" : \"#FFEBEE\" }",
+                      "verticalAlignment": "center",
+                      "horizontalArrangement": "spaceBetween"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 4
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "@{ item.name }",
+                              "textSize": 16,
+                              "fontWeight": "bold"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "@{ item.role }",
+                              "textSize": 12,
+                              "textColor": "#666666"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ item.active ? \"✅\" : \"❌\" }",
+                          "textSize": 20
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🛒 Products (LazyRow)",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "lazy_row",
+                "props": {
+                  "items": "@{ products }",
+                  "spacing": 12,
+                  "padding": 8
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "padding": 12,
+                      "backgroundColor": "#E3F2FD",
+                      "spacing": 4,
+                      "horizontalAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ item.title }",
+                          "textSize": 14,
+                          "fontWeight": "bold"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ \"$\" + formatNumber(item.price, 2) }",
+                          "textSize": 16,
+                          "textColor": "#1976D2"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ \"Stock: \" + item.stock }",
+                          "textSize": 12,
+                          "textColor": "@{ item.stock < 10 ? \"#F44336\" : \"#4CAF50\" }"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🎨 Colors (with index)",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "lazy_row",
+                "props": {
+                  "items": "@{ colors }",
+                  "spacing": 8,
+                  "padding": 8
+                },
+                "children": [
+                  {
+                    "type": "box",
+                    "props": {
+                      "backgroundColor": "@{ item }",
+                      "padding": 16,
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ index + 1 }",
+                          "textSize": 16,
+                          "textColor": "#FFFFFF",
+                          "fontWeight": "bold"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "📝 Static LazyColumn (children)",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "lazy_column",
+                "props": {
+                  "spacing": 4,
+                  "padding": 8,
+                  "backgroundColor": "#FFF3E0",
+                  "maxHeight": 150
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": { "text": "Item 1 - Static child" }
+                  },
+                  {
+                    "type": "text",
+                    "props": { "text": "Item 2 - Static child" }
+                  },
+                  {
+                    "type": "text",
+                    "props": { "text": "Item 3 - Static child" }
+                  },
+                  {
+                    "type": "button",
+                    "props": { "text": "Static Button" }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+    """.trimIndent()
 }

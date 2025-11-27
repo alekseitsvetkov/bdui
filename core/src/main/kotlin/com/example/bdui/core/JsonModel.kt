@@ -54,6 +54,7 @@ object BduiJson {
 
 /**
  * Converts a JsonElement to a runtime Value.
+ * Supports primitives, objects, and arrays.
  */
 fun jsonElementToValue(el: JsonElement): Value = when (el) {
     is JsonPrimitive -> {
@@ -65,7 +66,13 @@ fun jsonElementToValue(el: JsonElement): Value = when (el) {
                 ?: Value.Null
         }
     }
-    else -> Value.Str(el.toString())
+    is JsonObject -> {
+        Value.Obj(el.mapValues { (_, v) -> jsonElementToValue(v) })
+    }
+    is JsonArray -> {
+        Value.Arr(el.map { jsonElementToValue(it) })
+    }
+    else -> Value.Null
 }
 
 /**
