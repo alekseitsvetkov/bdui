@@ -1126,4 +1126,284 @@ object SampleJsons {
       }
     }
     """.trimIndent()
+
+    /**
+     * Example demonstrating built-in functions.
+     */
+    val FUNCTIONS = """
+    {
+      "variables": {
+        "userName": "john doe",
+        "email": "john@example.com",
+        "price": 49.99,
+        "quantity": 3,
+        "discount": 15,
+        "message": "  Hello World  ",
+        "searchQuery": "hello"
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 16,
+          "spacing": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "🔧 Built-in Functions",
+              "textSize": 24,
+              "fontWeight": "bold"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 12,
+              "spacing": 8,
+              "backgroundColor": "#E3F2FD"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "📝 String Functions",
+                  "textSize": 16,
+                  "fontWeight": "bold"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Original: \\\"\" + userName + \"\\\"\" }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"upper(): \" + upper(userName) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"lower(): \" + lower(email) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"len(): \" + len(userName) + \" characters\" }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"trim(): \\\"\" + trim(message) + \"\\\"\" }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"contains(): email contains 'example' = \" + contains(email, \"example\") }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"startsWith(): \" + startsWith(email, \"john\") }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"substring(0, 4): \" + substring(userName, 0, 4) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"replace(): \" + replace(userName, \" \", \"_\") }"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 12,
+              "spacing": 8,
+              "backgroundColor": "#FFF3E0"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🔢 Math Functions",
+                  "textSize": 16,
+                  "fontWeight": "bold"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Price: $\" + formatNumber(price, 2) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Total: $\" + formatNumber(price * quantity, 2) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"round(4.7): \" + round(4.7) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"floor(4.7): \" + floor(4.7) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"ceil(4.2): \" + ceil(4.2) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"abs(-42): \" + abs(-42) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"min(10, 5, 8): \" + min(10, 5, 8) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"max(10, 5, 8): \" + max(10, 5, 8) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"sqrt(16): \" + sqrt(16) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"pow(2, 8): \" + pow(2, 8) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"clamp(150, 0, 100): \" + clamp(150, 0, 100) }"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 12,
+              "spacing": 8,
+              "backgroundColor": "#E8F5E9"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🎨 Formatting Functions",
+                  "textSize": 16,
+                  "fontWeight": "bold"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ format(\"Hello, {0}!\", upper(userName)) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ format(\"Order: {0} x ${1} = ${2}\", quantity, formatNumber(price, 2), formatNumber(price * quantity, 2)) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Discount: \" + discount + \"% → Save $\" + formatNumber(price * quantity * discount / 100, 2) }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"padStart: [\" + padStart(toString(quantity), 5, \"0\") + \"]\" }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"repeat: \" + repeat(\"⭐\", min(5, quantity)) }"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 12,
+              "spacing": 8,
+              "backgroundColor": "#FCE4EC"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🛠️ Utility Functions",
+                  "textSize": 16,
+                  "fontWeight": "bold"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"if(quantity > 2, \\\"Bulk\\\", \\\"Regular\\\"): \" + if(quantity > 2, \"Bulk\", \"Regular\") }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"default(null, \\\"N/A\\\"): \" + default(\"\", \"N/A\") }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"concat(): \" + concat(\"Hello\", \" \", \"World\", \"!\") }"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"indexOf(\\\"@\\\"): \" + indexOf(email, \"@\") }"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+    """.trimIndent()
 }

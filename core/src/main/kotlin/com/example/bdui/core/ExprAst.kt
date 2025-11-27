@@ -13,6 +13,11 @@ sealed class Expr {
      * Ternary conditional expression: condition ? thenExpr : elseExpr
      */
     data class Ternary(val condition: Expr, val thenExpr: Expr, val elseExpr: Expr) : Expr()
+    
+    /**
+     * Function call expression: functionName(arg1, arg2, ...)
+     */
+    data class FunctionCall(val name: String, val args: List<Expr>) : Expr()
 }
 
 enum class UnaryOp { 
@@ -110,6 +115,223 @@ fun Expr.eval(ctx: EvalContext): Value = when (this) {
         } else {
             elseExpr.eval(ctx)
         }
+    }
+    is Expr.FunctionCall -> {
+        val evaluatedArgs = args.map { it.eval(ctx) }
+        evaluateBuiltinFunction(name, evaluatedArgs)
+    }
+}
+
+/**
+ * Evaluates a built-in function with the given arguments.
+ */
+private fun evaluateBuiltinFunction(name: String, args: List<Value>): Value {
+    return when (name.lowercase()) {
+        // String functions
+        "len", "length" -> {
+            require(args.size == 1) { "len() requires 1 argument" }
+            Value.Num(args[0].asString().length.toDouble())
+        }
+        "upper", "toupper", "uppercase" -> {
+            require(args.size == 1) { "upper() requires 1 argument" }
+            Value.Str(args[0].asString().uppercase())
+        }
+        "lower", "tolower", "lowercase" -> {
+            require(args.size == 1) { "lower() requires 1 argument" }
+            Value.Str(args[0].asString().lowercase())
+        }
+        "trim" -> {
+            require(args.size == 1) { "trim() requires 1 argument" }
+            Value.Str(args[0].asString().trim())
+        }
+        "contains" -> {
+            require(args.size == 2) { "contains() requires 2 arguments" }
+            Value.Bool(args[0].asString().contains(args[1].asString()))
+        }
+        "startswith" -> {
+            require(args.size == 2) { "startsWith() requires 2 arguments" }
+            Value.Bool(args[0].asString().startsWith(args[1].asString()))
+        }
+        "endswith" -> {
+            require(args.size == 2) { "endsWith() requires 2 arguments" }
+            Value.Bool(args[0].asString().endsWith(args[1].asString()))
+        }
+        "substring", "substr" -> {
+            require(args.size in 2..3) { "substring() requires 2 or 3 arguments" }
+            val str = args[0].asString()
+            val start = args[1].asNumber().toInt().coerceIn(0, str.length)
+            val end = if (args.size == 3) {
+                args[2].asNumber().toInt().coerceIn(start, str.length)
+            } else {
+                str.length
+            }
+            Value.Str(str.substring(start, end))
+        }
+        "replace" -> {
+            require(args.size == 3) { "replace() requires 3 arguments" }
+            Value.Str(args[0].asString().replace(args[1].asString(), args[2].asString()))
+        }
+        "split" -> {
+            require(args.size == 2) { "split() requires 2 arguments (string, delimiter)" }
+            // Return as comma-separated string for now (arrays not supported yet)
+            Value.Str(args[0].asString().split(args[1].asString()).joinToString(","))
+        }
+        "indexof" -> {
+            require(args.size == 2) { "indexOf() requires 2 arguments" }
+            Value.Num(args[0].asString().indexOf(args[1].asString()).toDouble())
+        }
+        "concat" -> {
+            Value.Str(args.joinToString("") { it.asString() })
+        }
+        "repeat" -> {
+            require(args.size == 2) { "repeat() requires 2 arguments" }
+            Value.Str(args[0].asString().repeat(args[1].asNumber().toInt().coerceAtLeast(0)))
+        }
+        "padstart", "padleft" -> {
+            require(args.size in 2..3) { "padStart() requires 2 or 3 arguments" }
+            val str = args[0].asString()
+            val len = args[1].asNumber().toInt()
+            val padChar = if (args.size == 3) args[2].asString().firstOrNull() ?: ' ' else ' '
+            Value.Str(str.padStart(len, padChar))
+        }
+        "padend", "padright" -> {
+            require(args.size in 2..3) { "padEnd() requires 2 or 3 arguments" }
+            val str = args[0].asString()
+            val len = args[1].asNumber().toInt()
+            val padChar = if (args.size == 3) args[2].asString().firstOrNull() ?: ' ' else ' '
+            Value.Str(str.padEnd(len, padChar))
+        }
+        
+        // Math functions
+        "abs" -> {
+            require(args.size == 1) { "abs() requires 1 argument" }
+            Value.Num(kotlin.math.abs(args[0].asNumber()))
+        }
+        "round" -> {
+            require(args.size == 1) { "round() requires 1 argument" }
+            Value.Num(kotlin.math.round(args[0].asNumber()))
+        }
+        "floor" -> {
+            require(args.size == 1) { "floor() requires 1 argument" }
+            Value.Num(kotlin.math.floor(args[0].asNumber()))
+        }
+        "ceil" -> {
+            require(args.size == 1) { "ceil() requires 1 argument" }
+            Value.Num(kotlin.math.ceil(args[0].asNumber()))
+        }
+        "min" -> {
+            require(args.isNotEmpty()) { "min() requires at least 1 argument" }
+            Value.Num(args.minOf { it.asNumber() })
+        }
+        "max" -> {
+            require(args.isNotEmpty()) { "max() requires at least 1 argument" }
+            Value.Num(args.maxOf { it.asNumber() })
+        }
+        "sqrt" -> {
+            require(args.size == 1) { "sqrt() requires 1 argument" }
+            Value.Num(kotlin.math.sqrt(args[0].asNumber()))
+        }
+        "pow" -> {
+            require(args.size == 2) { "pow() requires 2 arguments" }
+            val base = args[0].asNumber()
+            val exponent = args[1].asNumber()
+            Value.Num(Math.pow(base, exponent))
+        }
+        "sin" -> {
+            require(args.size == 1) { "sin() requires 1 argument" }
+            Value.Num(kotlin.math.sin(args[0].asNumber()))
+        }
+        "cos" -> {
+            require(args.size == 1) { "cos() requires 1 argument" }
+            Value.Num(kotlin.math.cos(args[0].asNumber()))
+        }
+        "tan" -> {
+            require(args.size == 1) { "tan() requires 1 argument" }
+            Value.Num(kotlin.math.tan(args[0].asNumber()))
+        }
+        "log" -> {
+            require(args.size == 1) { "log() requires 1 argument" }
+            Value.Num(kotlin.math.ln(args[0].asNumber()))
+        }
+        "log10" -> {
+            require(args.size == 1) { "log10() requires 1 argument" }
+            Value.Num(kotlin.math.log10(args[0].asNumber()))
+        }
+        "exp" -> {
+            require(args.size == 1) { "exp() requires 1 argument" }
+            Value.Num(kotlin.math.exp(args[0].asNumber()))
+        }
+        "random" -> {
+            require(args.isEmpty()) { "random() takes no arguments" }
+            Value.Num(kotlin.random.Random.nextDouble())
+        }
+        "clamp" -> {
+            require(args.size == 3) { "clamp() requires 3 arguments (value, min, max)" }
+            val value = args[0].asNumber()
+            val min = args[1].asNumber()
+            val max = args[2].asNumber()
+            Value.Num(value.coerceIn(min, max))
+        }
+        
+        // Type conversion
+        "tostring", "str" -> {
+            require(args.size == 1) { "toString() requires 1 argument" }
+            Value.Str(args[0].toString())
+        }
+        "tonumber", "num", "toint", "todouble" -> {
+            require(args.size == 1) { "toNumber() requires 1 argument" }
+            Value.Num(args[0].asNumber())
+        }
+        "tobool", "toboolean" -> {
+            require(args.size == 1) { "toBool() requires 1 argument" }
+            Value.Bool(args[0].asBoolean())
+        }
+        
+        // Utility functions
+        "isnull", "isempty" -> {
+            require(args.size == 1) { "isNull() requires 1 argument" }
+            val arg = args[0]
+            Value.Bool(arg is Value.Null || (arg is Value.Str && arg.v.isEmpty()))
+        }
+        "default", "coalesce" -> {
+            require(args.size == 2) { "default() requires 2 arguments" }
+            val value = args[0]
+            val defaultValue = args[1]
+            if (value is Value.Null || (value is Value.Str && value.v.isEmpty())) {
+                defaultValue
+            } else {
+                value
+            }
+        }
+        "if" -> {
+            require(args.size == 3) { "if() requires 3 arguments (condition, thenValue, elseValue)" }
+            if (args[0].asBoolean()) args[1] else args[2]
+        }
+        
+        // Formatting
+        "format" -> {
+            require(args.isNotEmpty()) { "format() requires at least 1 argument" }
+            val template = args[0].asString()
+            val formatArgs = args.drop(1)
+            var result = template
+            // First pass: replace numbered placeholders {0}, {1}, etc.
+            formatArgs.forEachIndexed { index, value ->
+                result = result.replace("{$index}", value.toString())
+            }
+            // Second pass: replace bare {} placeholders sequentially
+            formatArgs.forEach { value ->
+                result = result.replaceFirst("{}", value.toString())
+            }
+            Value.Str(result)
+        }
+        "formatnumber" -> {
+            require(args.size in 1..2) { "formatNumber() requires 1 or 2 arguments" }
+            val number = args[0].asNumber()
+            val decimals = if (args.size == 2) args[1].asNumber().toInt() else 2
+            Value.Str(String.format("%.${decimals}f", number))
+        }
+        
+        else -> throw RuntimeException("Unknown function: $name")
     }
 }
 

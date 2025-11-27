@@ -28,9 +28,10 @@ private enum class TokenType {
     QUESTION,   // ?
     COLON,      // :
     
-    // Grouping
+    // Grouping and function calls
     LPAREN,     // (
     RPAREN,     // )
+    COMMA,      // ,
     
     // End of input
     EOF
@@ -53,6 +54,7 @@ private class Lexer(private val input: String) {
         return when (c) {
             '(' -> { pos++; Token(TokenType.LPAREN, "(") }
             ')' -> { pos++; Token(TokenType.RPAREN, ")") }
+            ',' -> { pos++; Token(TokenType.COMMA, ",") }
             '+' -> { pos++; Token(TokenType.PLUS, "+") }
             '-' -> { pos++; Token(TokenType.MINUS, "-") }
             '*' -> { pos++; Token(TokenType.STAR, "*") }
@@ -196,11 +198,16 @@ private class Lexer(private val input: String) {
  * additive       := multiplicative (("+" | "-") multiplicative)*
  * multiplicative := unary (("*" | "/" | "%") unary)*
  * unary          := ("!" | "-") unary | primary
- * primary        := literal | variable | "(" expression ")"
+ * primary        := literal | functionCall | variable | "(" expression ")"
+ * functionCall   := IDENT "(" (expression ("," expression)*)? ")"
  * ```
  * 
  * Note: Ternary operator is right-associative:
  * `a ? b : c ? d : e` parses as `a ? b : (c ? d : e)`
+ * 
+ * Built-in functions: len, upper, lower, trim, contains, startsWith, endsWith,
+ * substring, replace, concat, abs, round, floor, ceil, min, max, sqrt, pow,
+ * format, formatNumber, if, default, isNull, and more.
  */
 class ExpressionParser {
     private lateinit var tokens: List<Token>
@@ -348,7 +355,8 @@ class ExpressionParser {
         }
     }
 
-    // primary := literal | variable | "(" expression ")"
+    // primary := literal | functionCall | variable | "(" expression ")"
+    // functionCall := IDENT "(" (expression ("," expression)*)? ")"
     private fun parsePrimary(): Expr {
         val t = current()
         return when (t.type) {
@@ -370,7 +378,12 @@ class ExpressionParser {
             }
             TokenType.IDENT -> {
                 consume()
-                Expr.Variable(t.text)
+                // Check if this is a function call
+                if (current().type == TokenType.LPAREN) {
+                    parseFunctionCall(t.text)
+                } else {
+                    Expr.Variable(t.text)
+                }
             }
             TokenType.LPAREN -> {
                 consume()
@@ -380,5 +393,24 @@ class ExpressionParser {
             }
             else -> throw RuntimeException("Unexpected token in expression: ${t.type}")
         }
+    }
+    
+    // functionCall := "(" (expression ("," expression)*)? ")"
+    private fun parseFunctionCall(name: String): Expr {
+        expect(TokenType.LPAREN)
+        val args = mutableListOf<Expr>()
+        
+        // Check for empty argument list
+        if (current().type != TokenType.RPAREN) {
+            args.add(parseTernary())
+            
+            while (current().type == TokenType.COMMA) {
+                consume() // consume ','
+                args.add(parseTernary())
+            }
+        }
+        
+        expect(TokenType.RPAREN)
+        return Expr.FunctionCall(name, args)
     }
 }
