@@ -36,18 +36,9 @@ class MainActivity : ComponentActivity() {
 fun MainScreen() {
     val context = LocalContext.current
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Basic", "Expressions", "Conditional", "Interactive", "Scoped", "Animated", "Functions", "Lists", "Images")
+    val tabs = listOf("Основное", "Выражения", "Условия", "Интерактивность", "Область видимости", "Анимации", "Функции", "Списки", "Изображения")
     
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("BDUI Prototype") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
-        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -100,7 +91,7 @@ fun MainScreen() {
                                         val newStatus = (state.getVariable("isPremium") as? com.example.bdui.core.Value.Bool)?.v ?: false
                                         Toast.makeText(
                                             context,
-                                            if (newStatus) "Upgraded to Premium! ⭐" else "Downgraded to Free",
+                                            if (newStatus) "Upgraded to Premium!" else "Downgraded to Free",
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }

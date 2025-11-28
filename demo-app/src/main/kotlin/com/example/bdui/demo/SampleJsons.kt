@@ -6,7 +6,7 @@ package com.example.bdui.demo
 object SampleJsons {
 
     /**
-     * Basic example with static values.
+     * Пример с статическими значениями.
      */
     val BASIC = """
     {
@@ -22,7 +22,7 @@ object SampleJsons {
             "type": "text",
             "id": "title",
             "props": {
-              "text": "Welcome to BDUI",
+              "text": "BDUI",
               "textSize": 24,
               "fontWeight": "bold",
               "textColor": "#1976D2"
@@ -32,14 +32,14 @@ object SampleJsons {
             "type": "text",
             "id": "subtitle",
             "props": {
-              "text": "Backend-Driven UI Prototype",
+              "text": "Прототип Backend-Driven UI",
               "textSize": 16,
               "textColor": "#666666"
             }
           },
           {
             "type": "spacer",
-            "props": { "height": 16 }
+            "props": { "height": 4 }
           },
           {
             "type": "row",
@@ -52,7 +52,7 @@ object SampleJsons {
                 "type": "button",
                 "id": "btn1",
                 "props": {
-                  "text": "Action 1",
+                  "text": "Действие 1",
                   "actionId": "action_one"
                 }
               },
@@ -60,7 +60,7 @@ object SampleJsons {
                 "type": "button",
                 "id": "btn2",
                 "props": {
-                  "text": "Action 2",
+                  "text": "Действие 2",
                   "actionId": "action_two"
                 }
               }
@@ -72,12 +72,12 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Example with dynamic expressions including math and comparison operators.
+     * Пример с динамическими выражениями: математические и сравнительные операторы.
      */
     val EXPRESSIONS = """
     {
       "variables": {
-        "userName": "Alex",
+        "userName": "Алексей",
         "itemCount": 5,
         "isPremium": true,
         "discount": 20,
@@ -97,7 +97,7 @@ object SampleJsons {
             "type": "text",
             "id": "greeting",
             "props": {
-              "text": "@{ \"Hello, \" + userName + \"!\" }",
+              "text": "@{ \"Привет, \" + userName + \"!\" }",
               "textSize": 22,
               "fontWeight": "bold"
             }
@@ -113,7 +113,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🧮 Math Operators",
+                  "text": "Математические операторы",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -121,21 +121,21 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Price: $\" + price }",
+                  "text": "@{ \"Цена: $\" + price }",
                   "textSize": 14
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Quantity: \" + quantity }",
+                  "text": "@{ \"Количество: \" + quantity }",
                   "textSize": 14
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Subtotal: $\" + (price * quantity) }",
+                  "text": "@{ \"Сумма: $\" + (price * quantity) }",
                   "textSize": 14,
                   "fontWeight": "medium"
                 }
@@ -143,7 +143,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Discount (\" + discount + \"%): -$\" + (price * quantity * discount / 100) }",
+                  "text": "@{ \"Скидка (\" + discount + \"%): -$\" + (price * quantity * discount / 100) }",
                   "textSize": 14,
                   "textColor": "#4CAF50",
                   "visible": "@{ isPremium }"
@@ -152,7 +152,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Total: $\" + (price * quantity - price * quantity * discount / 100) }",
+                  "text": "@{ \"Итого: $\" + (price * quantity - price * quantity * discount / 100) }",
                   "textSize": 16,
                   "fontWeight": "bold",
                   "textColor": "#1976D2"
@@ -171,7 +171,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "📊 Comparison Operators",
+                  "text": "Операторы сравнения",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -179,7 +179,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Age: \" + age }",
+                  "text": "@{ \"Возраст: \" + age }",
                   "textSize": 14
                 }
               },
@@ -188,8 +188,8 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ age >= 18 }",
-                    "then": "✅ Adult (age >= 18)",
-                    "else": "👶 Minor (age < 18)"
+                    "then": "Совершеннолетний (возраст >= 18)",
+                    "else": "Несовершеннолетний (возраст < 18)"
                   },
                   "textSize": 14
                 }
@@ -199,8 +199,8 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ quantity > 2 }",
-                    "then": "🎁 Bulk discount available! (qty > 2)",
-                    "else": "Add more items for bulk discount"
+                    "then": "Оптовая скидка доступна! (кол-во > 2)",
+                    "else": "Добавьте больше для оптовой скидки"
                   },
                   "textSize": 14,
                   "textColor": {
@@ -215,8 +215,8 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ price * quantity >= 200 }",
-                    "then": "🚚 Free shipping! (total >= $200)",
-                    "else": "@{ \"Add $\" + (200 - price * quantity) + \" more for free shipping\" }"
+                    "then": "Бесплатная доставка! (сумма >= $200)",
+                    "else": "@{ \"Добавьте ещё $\" + (200 - price * quantity) + \" для бесплатной доставки\" }"
                   },
                   "textSize": 14
                 }
@@ -231,7 +231,7 @@ object SampleJsons {
             "type": "button",
             "id": "checkout",
             "props": {
-              "text": "@{ \"Checkout ($\" + (price * quantity) + \")\" }",
+              "text": "@{ \"Оформить ($\" + (price * quantity) + \")\" }",
               "actionId": "checkout",
               "enabled": "@{ itemCount > 0 && quantity >= 1 }"
             }
@@ -242,13 +242,13 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Example with if-then-elseif-else conditional values.
+     * Пример с условными значениями if-then-elseif-else.
      */
     val CONDITIONAL = """
     {
       "variables": {
         "isPremium": false,
-        "userName": "Guest",
+        "userName": "Гость",
         "notificationsEnabled": true,
         "darkMode": false,
         "userRole": "member",
@@ -259,7 +259,7 @@ object SampleJsons {
         "type": "column",
         "props": {
           "padding": 16,
-          "spacing": 16
+          "spacing": 8
         },
         "children": [
           {
@@ -268,8 +268,8 @@ object SampleJsons {
             "props": {
               "text": {
                 "if": "@{ isPremium }",
-                "then": "@{ \"Welcome back, \" + userName + \"! ⭐\" }",
-                "else": "@{ \"Hello, \" + userName }"
+                "then": "@{ \"С возвращением, \" + userName + \"!\" }",
+                "else": "@{ \"Привет, \" + userName }"
               },
               "textSize": 20,
               "fontWeight": "bold"
@@ -281,8 +281,8 @@ object SampleJsons {
             "props": {
               "text": {
                 "if": "@{ isPremium }",
-                "then": "Premium Member",
-                "else": "Free Account"
+                "then": "Премиум подписка",
+                "else": "Бесплатный аккаунт"
               },
               "textSize": 14,
               "textColor": {
@@ -307,7 +307,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "Settings",
+                  "text": "Настройки",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -317,8 +317,8 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ notificationsEnabled }",
-                    "then": "✓ Notifications: ON",
-                    "else": "✗ Notifications: OFF"
+                    "then": "Уведомления: вкл",
+                    "else": "Уведомления: выкл"
                   },
                   "textSize": 14
                 }
@@ -328,8 +328,8 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ darkMode }",
-                    "then": "🌙 Dark Mode: ON",
-                    "else": "☀️ Light Mode"
+                    "then": "Тёмная тема: ВКЛ",
+                    "else": "Светлая тема"
                   },
                   "textSize": 14
                 }
@@ -351,7 +351,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🔗 Elseif Chains",
+                  "text": "🔗 Цепочки elseif",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -361,12 +361,12 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ userRole == \"admin\" }",
-                    "then": "👑 Administrator",
+                    "then": "Администратор",
                     "elseif": [
-                      { "if": "@{ userRole == \"moderator\" }", "then": "🛡️ Moderator" },
-                      { "if": "@{ userRole == \"member\" }", "then": "👤 Member" }
+                      { "if": "@{ userRole == \"moderator\" }", "then": "Модератор" },
+                      { "if": "@{ userRole == \"member\" }", "then": "Участник" }
                     ],
-                    "else": "👻 Guest"
+                    "else": "Гость"
                   },
                   "textSize": 14
                 }
@@ -376,12 +376,12 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ accountStatus == \"active\" }",
-                    "then": "✅ Account Active",
+                    "then": "Аккаунт активен",
                     "elseif": [
-                      { "if": "@{ accountStatus == \"suspended\" }", "then": "⚠️ Account Suspended" },
-                      { "if": "@{ accountStatus == \"banned\" }", "then": "🚫 Account Banned" }
+                      { "if": "@{ accountStatus == \"suspended\" }", "then": "Аккаунт приостановлен" },
+                      { "if": "@{ accountStatus == \"banned\" }", "then": "Аккаунт заблокирован" }
                     ],
-                    "else": "❓ Unknown Status"
+                    "else": "Статус неизвестен"
                   },
                   "textSize": 14,
                   "textColor": {
@@ -400,12 +400,12 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ level >= 50 }",
-                    "then": "🏆 Master (Level 50+)",
+                    "then": "Мастер (Уровень 50+)",
                     "elseif": [
-                      { "if": "@{ level >= 30 }", "then": "⭐ Expert (Level 30+)" },
-                      { "if": "@{ level >= 10 }", "then": "📈 Intermediate (Level 10+)" }
+                      { "if": "@{ level >= 30 }", "then": "Эксперт (Уровень 30+)" },
+                      { "if": "@{ level >= 10 }", "then": "Средний (Уровень 10+)" }
                     ],
-                    "else": "🌱 Beginner"
+                    "else": "Новичок"
                   },
                   "textSize": 14
                 }
@@ -422,8 +422,8 @@ object SampleJsons {
             "props": {
               "text": {
                 "if": "@{ isPremium }",
-                "then": "Manage Subscription",
-                "else": "Upgrade to Premium"
+                "then": "Управление подпиской",
+                "else": "Оформить Премиум"
               },
               "actionId": "subscription",
               "backgroundColor": {
@@ -439,8 +439,8 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Interactive example demonstrating reactive state updates and ternary operator.
-     * Buttons can toggle variables and the UI updates automatically.
+     * Интерактивный пример: реактивные обновления состояния и тернарный оператор.
+     * Кнопки переключают переменные, UI обновляется автоматически.
      */
     val INTERACTIVE = """
     {
@@ -449,7 +449,7 @@ object SampleJsons {
         "isOn": false,
         "isPremium": false,
         "selectedColor": "red",
-        "userName": "User",
+        "userName": "Пользователь",
         "score": 75,
         "temperature": 22
       },
@@ -457,13 +457,13 @@ object SampleJsons {
         "type": "column",
         "props": {
           "padding": 16,
-          "spacing": 16
+          "spacing": 8
         },
         "children": [
           {
             "type": "text",
             "props": {
-              "text": "🎮 Interactive Demo",
+              "text": "Реактивность",
               "textSize": 24,
               "fontWeight": "bold",
               "textColor": "#6750A4"
@@ -472,7 +472,7 @@ object SampleJsons {
           {
             "type": "text",
             "props": {
-              "text": "This demo shows reactive state updates",
+              "text": "Демонстрация реактивных обновлений",
               "textSize": 14,
               "textColor": "#666666"
             }
@@ -492,7 +492,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "Toggle Switch",
+                  "text": "Переключатель",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -502,8 +502,8 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ isOn }",
-                    "then": "🟢 Status: ON",
-                    "else": "🔴 Status: OFF"
+                    "then": "Статус: вкл",
+                    "else": "Статус: выкл"
                   },
                   "textSize": 18
                 }
@@ -513,8 +513,8 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ isOn }",
-                    "then": "Turn OFF",
-                    "else": "Turn ON"
+                    "then": "Выключить",
+                    "else": "Включить"
                   },
                   "toggleVariable": "isOn",
                   "backgroundColor": {
@@ -541,7 +541,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "Premium Subscription",
+                  "text": "Премиум подписка",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -551,8 +551,8 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ isPremium }",
-                    "then": "⭐ You are a Premium member!",
-                    "else": "📦 You are on the Free plan"
+                    "then": "Вы Премиум пользователь!",
+                    "else": "У вас бесплатный план"
                   },
                   "textSize": 14
                 }
@@ -562,8 +562,8 @@ object SampleJsons {
                 "props": {
                   "text": {
                     "if": "@{ isPremium }",
-                    "then": "Cancel Premium",
-                    "else": "Upgrade to Premium"
+                    "then": "Отменить Премиум",
+                    "else": "Оформить Премиум"
                   },
                   "actionId": "subscription",
                   "backgroundColor": {
@@ -590,7 +590,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🎯 Ternary Operator Examples",
+                  "text": "Примеры тернарного оператора",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -598,14 +598,14 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Score: \" + score }",
+                  "text": "@{ \"Баллы: \" + score }",
                   "textSize": 14
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ score >= 90 ? \"Grade: A 🌟\" : score >= 70 ? \"Grade: B 👍\" : score >= 50 ? \"Grade: C\" : \"Grade: F 😢\" }",
+                  "text": "@{ score >= 90 ? \"Оценка: 5\" : score >= 70 ? \"Оценка: 4\" : score >= 50 ? \"Оценка: 3\" : \"Оценка: 2\" }",
                   "textSize": 16,
                   "fontWeight": "bold",
                   "textColor": "@{ score >= 70 ? \"#4CAF50\" : \"#F44336\" }"
@@ -614,21 +614,21 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Temperature: \" + temperature + \"°C\" }",
+                  "text": "@{ \"Температура: \" + temperature + \"°C\" }",
                   "textSize": 14
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ temperature > 30 ? \"🔥 Hot!\" : temperature > 20 ? \"☀️ Nice\" : temperature > 10 ? \"🌤️ Cool\" : \"❄️ Cold\" }",
+                  "text": "@{ temperature > 30 ? \"Жарко!\" : temperature > 20 ? \"Хорошо\" : temperature > 10 ? \"Прохладно\" : \"Холодно\" }",
                   "textSize": 14
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Status: \" + (isOn ? \"Active\" : \"Inactive\") + \" | Plan: \" + (isPremium ? \"Premium\" : \"Free\") }",
+                  "text": "@{ \"Статус: \" + (isOn ? \"Активен\" : \"Неактивен\") + \" | План: \" + (isPremium ? \"Премиум\" : \"Бесплатный\") }",
                   "textSize": 12,
                   "textColor": "#666666"
                 }
@@ -638,14 +638,6 @@ object SampleJsons {
           {
             "type": "spacer",
             "props": { "height": 16 }
-          },
-          {
-            "type": "text",
-            "props": {
-              "text": "👆 Tap buttons to see reactive updates!",
-              "textSize": 12,
-              "textColor": "#999999"
-            }
           }
         ]
       }
@@ -653,15 +645,15 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Example demonstrating scoped variables.
-     * Each component can define local variables that shadow parent variables.
+     * Пример со scoped-переменными.
+     * Каждый компонент может определять локальные переменные, которые перекрывают родительские.
      */
     val SCOPED = """
     {
       "variables": {
         "globalColor": "#6750A4",
-        "globalName": "Global Scope",
-        "sharedVar": "From Root"
+        "globalName": "Глобальная область",
+        "sharedVar": "Из корня"
       },
       "root": {
         "type": "column",
@@ -673,7 +665,7 @@ object SampleJsons {
           {
             "type": "text",
             "props": {
-              "text": "🌍 Scoped Variables Demo",
+              "text": "Области видимости переменных",
               "textSize": 24,
               "fontWeight": "bold",
               "textColor": "@{ globalColor }"
@@ -682,16 +674,16 @@ object SampleJsons {
           {
             "type": "text",
             "props": {
-              "text": "@{ \"Root level: sharedVar = \" + sharedVar }",
+              "text": "@{ \"Корневой уровень: sharedVar = \" + sharedVar }",
               "textSize": 14
             }
           },
           {
             "type": "column",
             "variables": {
-              "localTitle": "Card A",
+              "localTitle": "Карточка А",
               "localColor": "#E91E63",
-              "sharedVar": "Shadowed in Card A"
+              "sharedVar": "Перекрыто в Карточке А"
             },
             "props": {
               "padding": 16,
@@ -702,7 +694,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"📦 \" + localTitle }",
+                  "text": "@{ \" \" + localTitle }",
                   "textSize": 18,
                   "fontWeight": "bold",
                   "textColor": "@{ localColor }"
@@ -711,14 +703,14 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Local: localColor = \" + localColor }",
+                  "text": "@{ \"Локальная: localColor = \" + localColor }",
                   "textSize": 14
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Shadowed: sharedVar = \" + sharedVar }",
+                  "text": "@{ \"Перекрыто: sharedVar = \" + sharedVar }",
                   "textSize": 14,
                   "textColor": "#E91E63"
                 }
@@ -726,15 +718,15 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Parent access: globalName = \" + globalName }",
+                  "text": "@{ \"Доступ к родителю: globalName = \" + globalName }",
                   "textSize": 14
                 }
               },
               {
                 "type": "column",
                 "variables": {
-                  "nestedVar": "Deeply Nested",
-                  "sharedVar": "Shadowed Again!"
+                  "nestedVar": "Глубоко вложено",
+                  "sharedVar": "Перекрыто снова!"
                 },
                 "props": {
                   "padding": 12,
@@ -745,7 +737,7 @@ object SampleJsons {
                   {
                     "type": "text",
                     "props": {
-                      "text": "🔸 Nested Scope",
+                      "text": "Вложенная область",
                       "textSize": 14,
                       "fontWeight": "medium"
                     }
@@ -768,7 +760,7 @@ object SampleJsons {
                   {
                     "type": "text",
                     "props": {
-                      "text": "@{ \"Can still see: localTitle = \" + localTitle }",
+                      "text": "@{ \"Всё ещё видно: localTitle = \" + localTitle }",
                       "textSize": 12
                     }
                   }
@@ -779,7 +771,7 @@ object SampleJsons {
           {
             "type": "column",
             "variables": {
-              "localTitle": "Card B",
+              "localTitle": "Карточка Б",
               "localColor": "#2196F3",
               "itemPrice": 29.99,
               "itemCount": 3
@@ -793,7 +785,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"📦 \" + localTitle }",
+                  "text": "@{ \" \" + localTitle }",
                   "textSize": 18,
                   "fontWeight": "bold",
                   "textColor": "@{ localColor }"
@@ -802,14 +794,14 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Different local: localColor = \" + localColor }",
+                  "text": "@{ \"Другая локальная: localColor = \" + localColor }",
                   "textSize": 14
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Original: sharedVar = \" + sharedVar }",
+                  "text": "@{ \"Оригинал: sharedVar = \" + sharedVar }",
                   "textSize": 14,
                   "textColor": "#1976D2"
                 }
@@ -817,7 +809,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Calculation: \" + itemCount + \" × $\" + itemPrice + \" = $\" + (itemCount * itemPrice) }",
+                  "text": "@{ \"Расчёт: \" + itemCount + \" × $\" + itemPrice + \" = $\" + (itemCount * itemPrice) }",
                   "textSize": 14,
                   "fontWeight": "medium"
                 }
@@ -827,7 +819,7 @@ object SampleJsons {
           {
             "type": "text",
             "props": {
-              "text": "@{ \"Back at root: sharedVar = \" + sharedVar }",
+              "text": "@{ \"Обратно в корень: sharedVar = \" + sharedVar }",
               "textSize": 14,
               "textColor": "#4CAF50"
             }
@@ -846,7 +838,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "💡 How Scoping Works:",
+                  "text": "Как работают области видимости:",
                   "textSize": 14,
                   "fontWeight": "medium"
                 }
@@ -854,7 +846,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "• Children can access parent variables",
+                  "text": "• Дети имеют доступ к переменным родителя",
                   "textSize": 12,
                   "textColor": "#666666"
                 }
@@ -862,7 +854,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "• Local variables shadow parent variables",
+                  "text": "• Локальные переменные перекрывают родительские",
                   "textSize": 12,
                   "textColor": "#666666"
                 }
@@ -870,7 +862,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "• Sibling scopes are isolated from each other",
+                  "text": "• Соседние области изолированы друг от друга",
                   "textSize": 12,
                   "textColor": "#666666"
                 }
@@ -883,8 +875,8 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Example demonstrating animations.
-     * Properties can be animated when they change.
+     * Пример с анимациями.
+     * Свойства могут анимироваться при изменении.
      */
     val ANIMATED = """
     {
@@ -904,7 +896,7 @@ object SampleJsons {
           {
             "type": "text",
             "props": {
-              "text": "✨ Animation Demo",
+              "text": "Анимации",
               "textSize": 24,
               "fontWeight": "bold"
             }
@@ -920,7 +912,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🎨 Color Animation",
+                  "text": "Анимация цвета",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -940,7 +932,7 @@ object SampleJsons {
                   {
                     "type": "text",
                     "props": {
-                      "text": "@{ selectedColor == 0 ? \"Pink\" : selectedColor == 1 ? \"Blue\" : \"Green\" }",
+                      "text": "@{ selectedColor == 0 ? \"Розовый\" : selectedColor == 1 ? \"Синий\" : \"Зелёный\" }",
                       "textSize": 16,
                       "textColor": "#FFFFFF",
                       "fontWeight": "bold"
@@ -949,7 +941,7 @@ object SampleJsons {
                 ]
               },
               {
-                "type": "row",
+                "type": "column",
                 "props": {
                   "spacing": 8
                 },
@@ -957,7 +949,7 @@ object SampleJsons {
                   {
                     "type": "button",
                     "props": {
-                      "text": "Pink",
+                      "text": "Розовый",
                       "setVariable": "selectedColor",
                       "setVariableValue": 0,
                       "backgroundColor": "#E91E63"
@@ -966,7 +958,7 @@ object SampleJsons {
                   {
                     "type": "button",
                     "props": {
-                      "text": "Blue",
+                      "text": "Синий",
                       "setVariable": "selectedColor",
                       "setVariableValue": 1,
                       "backgroundColor": "#2196F3"
@@ -975,7 +967,7 @@ object SampleJsons {
                   {
                     "type": "button",
                     "props": {
-                      "text": "Green",
+                      "text": "Зелёный",
                       "setVariable": "selectedColor",
                       "setVariableValue": 2,
                       "backgroundColor": "#4CAF50"
@@ -996,7 +988,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "📐 Size Animation",
+                  "text": "Анимация размера",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -1017,7 +1009,7 @@ object SampleJsons {
                   {
                     "type": "text",
                     "props": {
-                      "text": "@{ isExpanded ? \"Expanded!\" : \"Small\" }",
+                      "text": "@{ isExpanded ? \"Развёрнуто!\" : \"Маленький\" }",
                       "textSize": 14,
                       "textColor": "#FFFFFF"
                     }
@@ -1027,7 +1019,7 @@ object SampleJsons {
               {
                 "type": "button",
                 "props": {
-                  "text": "@{ isExpanded ? \"Shrink\" : \"Expand\" }",
+                  "text": "@{ isExpanded ? \"Свернуть\" : \"Развернуть\" }",
                   "toggleVariable": "isExpanded"
                 }
               }
@@ -1044,7 +1036,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "👁️ Visibility Animation",
+                  "text": "Анимация видимости",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -1052,7 +1044,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "This text fades in/out!",
+                  "text": "Этот текст плавно появляется/исчезает!",
                   "textSize": 18,
                   "textColor": "#E65100",
                   "visible": "@{ showMessage }"
@@ -1064,60 +1056,8 @@ object SampleJsons {
               {
                 "type": "button",
                 "props": {
-                  "text": "@{ showMessage ? \"Hide\" : \"Show\" }",
+                  "text": "@{ showMessage ? \"Скрыть\" : \"Показать\" }",
                   "toggleVariable": "showMessage"
-                }
-              }
-            ]
-          },
-          {
-            "type": "column",
-            "props": {
-              "padding": 16,
-              "spacing": 12,
-              "backgroundColor": "#E8F5E9"
-            },
-            "children": [
-              {
-                "type": "text",
-                "props": {
-                  "text": "🔄 Combined Animations",
-                  "textSize": 16,
-                  "fontWeight": "medium"
-                }
-              },
-              {
-                "type": "animated_box",
-                "props": {
-                  "width": "@{ isExpanded ? 250 : 150 }",
-                  "height": 80,
-                  "backgroundColor": "@{ isExpanded ? \"#4CAF50\" : \"#9E9E9E\" }",
-                  "alpha": "@{ showMessage ? 1.0 : 0.3 }",
-                  "contentAlignment": "center"
-                },
-                "animations": {
-                  "width": { "duration": 300 },
-                  "backgroundColor": { "duration": 300 },
-                  "alpha": { "duration": 200 }
-                },
-                "children": [
-                  {
-                    "type": "text",
-                    "props": {
-                      "text": "Multi-animated!",
-                      "textSize": 14,
-                      "textColor": "#FFFFFF",
-                      "fontWeight": "bold"
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "props": {
-                  "text": "☝️ Toggle 'Expand' and 'Show/Hide' above!",
-                  "textSize": 12,
-                  "textColor": "#666666"
                 }
               }
             ]
@@ -1128,18 +1068,18 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Example demonstrating built-in functions.
+     * Пример со встроенными функциями.
      */
     val FUNCTIONS = """
     {
       "variables": {
-        "userName": "john doe",
-        "email": "john@example.com",
+        "userName": "иван иванов",
+        "email": "ivan@example.com",
         "price": 49.99,
         "quantity": 3,
         "discount": 15,
-        "message": "  Hello World  ",
-        "searchQuery": "hello"
+        "message": "  Привет Мир  ",
+        "searchQuery": "привет"
       },
       "root": {
         "type": "column",
@@ -1151,7 +1091,7 @@ object SampleJsons {
           {
             "type": "text",
             "props": {
-              "text": "🔧 Built-in Functions",
+              "text": "Встроенные функции",
               "textSize": 24,
               "fontWeight": "bold"
             }
@@ -1167,7 +1107,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "📝 String Functions",
+                  "text": "Строковые функции",
                   "textSize": 16,
                   "fontWeight": "bold"
                 }
@@ -1175,7 +1115,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Original: \\\"\" + userName + \"\\\"\" }"
+                  "text": "@{ \"Оригинал: \\\"\" + userName + \"\\\"\" }"
                 }
               },
               {
@@ -1193,7 +1133,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"len(): \" + len(userName) + \" characters\" }"
+                  "text": "@{ \"len(): \" + len(userName) + \" символов\" }"
                 }
               },
               {
@@ -1205,13 +1145,13 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"contains(): email contains 'example' = \" + contains(email, \"example\") }"
+                  "text": "@{ \"contains(): email содержит 'example' = \" + contains(email, \"example\") }"
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"startsWith(): \" + startsWith(email, \"john\") }"
+                  "text": "@{ \"startsWith(): \" + startsWith(email, \"ivan\") }"
                 }
               },
               {
@@ -1239,7 +1179,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🔢 Math Functions",
+                  "text": "Математические функции",
                   "textSize": 16,
                   "fontWeight": "bold"
                 }
@@ -1247,13 +1187,13 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Price: $\" + formatNumber(price, 2) }"
+                  "text": "@{ \"Цена: $\" + formatNumber(price, 2) }"
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Total: $\" + formatNumber(price * quantity, 2) }"
+                  "text": "@{ \"Итого: $\" + formatNumber(price * quantity, 2) }"
                 }
               },
               {
@@ -1323,7 +1263,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🎨 Formatting Functions",
+                  "text": "Функции форматирования",
                   "textSize": 16,
                   "fontWeight": "bold"
                 }
@@ -1331,19 +1271,19 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ format(\"Hello, {0}!\", upper(userName)) }"
+                  "text": "@{ format(\"Привет, {0}!\", upper(userName)) }"
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ format(\"Order: {0} x ${1} = ${2}\", quantity, formatNumber(price, 2), formatNumber(price * quantity, 2)) }"
+                  "text": "@{ format(\"Заказ: {0} x ${1} = ${2}\", quantity, formatNumber(price, 2), formatNumber(price * quantity, 2)) }"
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"Discount: \" + discount + \"% → Save $\" + formatNumber(price * quantity * discount / 100, 2) }"
+                  "text": "@{ \"Скидка: \" + discount + \"% → Экономия $\" + formatNumber(price * quantity * discount / 100, 2) }"
                 }
               },
               {
@@ -1371,7 +1311,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🛠️ Utility Functions",
+                  "text": "Утилитарные функции",
                   "textSize": 16,
                   "fontWeight": "bold"
                 }
@@ -1379,19 +1319,19 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"if(quantity > 2, \\\"Bulk\\\", \\\"Regular\\\"): \" + if(quantity > 2, \"Bulk\", \"Regular\") }"
+                  "text": "@{ \"if(quantity > 2, \\\"Опт\\\", \\\"Розница\\\"): \" + if(quantity > 2, \"Опт\", \"Розница\") }"
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"default(null, \\\"N/A\\\"): \" + default(\"\", \"N/A\") }"
+                  "text": "@{ \"default(null, \\\"Н/Д\\\"): \" + default(\"\", \"Н/Д\") }"
                 }
               },
               {
                 "type": "text",
                 "props": {
-                  "text": "@{ \"concat(): \" + concat(\"Hello\", \" \", \"World\", \"!\") }"
+                  "text": "@{ \"concat(): \" + concat(\"Привет\", \" \", \"Мир\", \"!\") }"
                 }
               },
               {
@@ -1408,17 +1348,17 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Example demonstrating lazy lists with data binding.
+     * Пример с ленивыми списками и привязкой данных.
      */
     val LISTS = """
     {
       "variables": {
         "users": [
-          {"name": "Alice", "role": "Admin", "active": true},
-          {"name": "Bob", "role": "User", "active": true},
-          {"name": "Charlie", "role": "User", "active": false},
-          {"name": "Diana", "role": "Moderator", "active": true},
-          {"name": "Eve", "role": "User", "active": true}
+          {"name": "Алиса", "role": "Админ", "active": true},
+          {"name": "Борис", "role": "Пользователь", "active": true},
+          {"name": "Виктор", "role": "Пользователь", "active": false},
+          {"name": "Дарья", "role": "Модератор", "active": true},
+          {"name": "Елена", "role": "Пользователь", "active": true}
         ],
         "products": [
           {"title": "MacBook Pro", "price": 1999.99, "stock": 5},
@@ -1439,7 +1379,7 @@ object SampleJsons {
           {
             "type": "text",
             "props": {
-              "text": "📋 Lazy Lists Demo",
+              "text": "Списки",
               "textSize": 24,
               "fontWeight": "bold"
             }
@@ -1453,7 +1393,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "👥 Users (LazyColumn with objects)",
+                  "text": "Пользователи (LazyColumn с объектами)",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -1500,13 +1440,6 @@ object SampleJsons {
                             }
                           }
                         ]
-                      },
-                      {
-                        "type": "text",
-                        "props": {
-                          "text": "@{ item.active ? \"✅\" : \"❌\" }",
-                          "textSize": 20
-                        }
                       }
                     ]
                   }
@@ -1523,7 +1456,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🛒 Products (LazyRow)",
+                  "text": "Товары (LazyRow)",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -1564,7 +1497,7 @@ object SampleJsons {
                       {
                         "type": "text",
                         "props": {
-                          "text": "@{ \"Stock: \" + item.stock }",
+                          "text": "@{ \"Остаток: \" + item.stock }",
                           "textSize": 12,
                           "textColor": "@{ item.stock < 10 ? \"#F44336\" : \"#4CAF50\" }"
                         }
@@ -1584,7 +1517,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🎨 Colors (with index)",
+                  "text": "Цвета (с индексом)",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -1629,7 +1562,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "📝 Static LazyColumn (children)",
+                  "text": "Статичный LazyColumn (children)",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -1645,19 +1578,19 @@ object SampleJsons {
                 "children": [
                   {
                     "type": "text",
-                    "props": { "text": "Item 1 - Static child" }
+                    "props": { "text": "Элемент 1 - статичный child" }
                   },
                   {
                     "type": "text",
-                    "props": { "text": "Item 2 - Static child" }
+                    "props": { "text": "Элемент 2 - статичный child" }
                   },
                   {
                     "type": "text",
-                    "props": { "text": "Item 3 - Static child" }
+                    "props": { "text": "Элемент 3 - статичный child" }
                   },
                   {
                     "type": "button",
-                    "props": { "text": "Static Button" }
+                    "props": { "text": "Статичная кнопка" }
                   }
                 ]
               }
@@ -1669,7 +1602,7 @@ object SampleJsons {
     """.trimIndent()
 
     /**
-     * Example demonstrating Image component.
+     * Пример с компонентом Image.
      */
     val IMAGES = """
     {
@@ -1688,7 +1621,7 @@ object SampleJsons {
           {
             "type": "text",
             "props": {
-              "text": "🖼️ Image Component Demo",
+              "text": "Изображение",
               "textSize": 24,
               "fontWeight": "bold"
             }
@@ -1702,7 +1635,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "📷 Basic Images",
+                  "text": "Базовые изображения",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -1757,7 +1690,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🎨 Content Scale Modes",
+                  "text": "Режимы масштабирования",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -1771,6 +1704,7 @@ object SampleJsons {
                   {
                     "type": "column",
                     "props": {
+                      "fillMaxWidth": false,
                       "spacing": 4,
                       "horizontalAlignment": "center"
                     },
@@ -1797,6 +1731,7 @@ object SampleJsons {
                   {
                     "type": "column",
                     "props": {
+                      "fillMaxWidth": false,
                       "spacing": 4,
                       "horizontalAlignment": "center"
                     },
@@ -1823,6 +1758,7 @@ object SampleJsons {
                   {
                     "type": "column",
                     "props": {
+                      "fillMaxWidth": false,
                       "spacing": 4,
                       "horizontalAlignment": "center"
                     },
@@ -1849,6 +1785,7 @@ object SampleJsons {
                   {
                     "type": "column",
                     "props": {
+                      "fillMaxWidth": false,
                       "spacing": 4,
                       "horizontalAlignment": "center"
                     },
@@ -1885,77 +1822,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "🔄 Dynamic Images",
-                  "textSize": 16,
-                  "fontWeight": "medium"
-                }
-              },
-              {
-                "type": "image",
-                "props": {
-                  "src": "@{ \"https://placebear.com/\" + (300 + selectedImage * 10) + \"/\" + (150 + selectedImage * 5) }",
-                  "width": 300,
-                  "height": 150,
-                  "contentScale": "crop",
-                  "cornerRadius": 12,
-                  "visible": "@{ showImage }",
-                  "alpha": "@{ imageOpacity }"
-                },
-                "animations": {
-                  "alpha": { "duration": 300 }
-                }
-              },
-              {
-                "type": "row",
-                "props": {
-                  "spacing": 8
-                },
-                "children": [
-                  {
-                    "type": "button",
-                    "props": {
-                      "text": "Prev",
-                      "setVariable": "selectedImage",
-                      "setVariableValue": "@{ max(0, selectedImage - 1) }"
-                    }
-                  },
-                  {
-                    "type": "button",
-                    "props": {
-                      "text": "Next",
-                      "setVariable": "selectedImage",
-                      "setVariableValue": "@{ selectedImage + 1 }"
-                    }
-                  },
-                  {
-                    "type": "button",
-                    "props": {
-                      "text": "@{ showImage ? \"Hide\" : \"Show\" }",
-                      "toggleVariable": "showImage"
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "props": {
-                  "text": "@{ \"Image #\" + (selectedImage + 1) }",
-                  "textSize": 12,
-                  "textColor": "#666666"
-                }
-              }
-            ]
-          },
-          {
-            "type": "column",
-            "props": {
-              "spacing": 8
-            },
-            "children": [
-              {
-                "type": "text",
-                "props": {
-                  "text": "🎭 Corner Radius Variants",
+                  "text": "Варианты скругления углов",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -2012,7 +1879,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "0dp → 8dp → 16dp → 30dp (circle)",
+                  "text": "0dp → 8dp → 16dp → 30dp (круг)",
                   "textSize": 12,
                   "textColor": "#666666"
                 }
@@ -2028,7 +1895,7 @@ object SampleJsons {
               {
                 "type": "text",
                 "props": {
-                  "text": "📋 Image Gallery (LazyRow)",
+                  "text": "Галерея изображений (LazyRow)",
                   "textSize": 16,
                   "fontWeight": "medium"
                 }
@@ -2068,7 +1935,7 @@ object SampleJsons {
                       {
                         "type": "text",
                         "props": {
-                          "text": "@{ \"Photo #\" + item.id }",
+                          "text": "@{ \"Фото #\" + item.id }",
                           "textSize": 11,
                           "textColor": "#666666"
                         }

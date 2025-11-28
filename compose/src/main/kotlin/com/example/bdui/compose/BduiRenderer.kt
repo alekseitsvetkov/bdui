@@ -151,11 +151,13 @@ private fun RenderColumn(node: Node, ctx: RenderContext) {
         dv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }?.let { colorStr -> parseColor(colorStr) }
     }
     
+    val fillWidth = node.props["fillMaxWidth"]?.jsonPrimitive?.booleanOrNull ?: true
+    
     Column(
         modifier = Modifier
             .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
             .padding(padding.dp)
-            .fillMaxWidth(),
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier),
         verticalArrangement = Arrangement.spacedBy(spacing.dp),
         horizontalAlignment = horizontalAlignment
     ) {
@@ -175,8 +177,8 @@ private fun RenderRow(node: Node, ctx: RenderContext) {
         else -> Alignment.Top
     }
     val horizontalArrangement = when (node.props["horizontalArrangement"]?.jsonPrimitive?.content) {
-        "center" -> Arrangement.Center
-        "end" -> Arrangement.End
+        "center" -> Arrangement.spacedBy(spacing.dp, Alignment.CenterHorizontally)
+        "end" -> Arrangement.spacedBy(spacing.dp, Alignment.End)
         "spaceBetween" -> Arrangement.SpaceBetween
         "spaceAround" -> Arrangement.SpaceAround
         "spaceEvenly" -> Arrangement.SpaceEvenly
@@ -190,11 +192,13 @@ private fun RenderRow(node: Node, ctx: RenderContext) {
         dv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }?.let { colorStr -> parseColor(colorStr) }
     }
     
+    val fillWidth = node.props["fillMaxWidth"]?.jsonPrimitive?.booleanOrNull ?: true
+    
     Row(
         modifier = Modifier
             .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
             .padding(padding.dp)
-            .fillMaxWidth(),
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier),
         horizontalArrangement = horizontalArrangement,
         verticalAlignment = verticalAlignment
     ) {
@@ -456,8 +460,11 @@ private fun RenderAnimatedBox(node: Node, ctx: RenderContext) {
     
     // Handle visibility animation
     if (visibilityAnimConfig != null) {
+        val visibleState = remember { androidx.compose.animation.core.MutableTransitionState(visible) }
+        visibleState.targetState = visible
+        
         AnimatedVisibility(
-            visible = visible,
+            visibleState = visibleState,
             enter = visibilityAnimConfig.toEnterTransition(),
             exit = visibilityAnimConfig.toExitTransition()
         ) {
@@ -679,8 +686,11 @@ private fun RenderText(node: Node, ctx: RenderContext) {
 
     // Handle visibility animation
     if (visibilityAnimConfig != null) {
+        val visibleState = remember { androidx.compose.animation.core.MutableTransitionState(visible) }
+        visibleState.targetState = visible
+        
         AnimatedVisibility(
-            visible = visible,
+            visibleState = visibleState,
             enter = visibilityAnimConfig.toEnterTransition(),
             exit = visibilityAnimConfig.toExitTransition()
         ) {

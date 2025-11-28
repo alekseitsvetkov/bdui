@@ -415,17 +415,17 @@ fun MyScreen() {
 
 ### Свойства
 
-| Свойство | Тип | Описание |
-|----------|-----|----------|
-| `src` | String | URL изображения (поддерживает выражения) |
-| `width` | Int | Ширина в dp |
-| `height` | Int | Высота в dp |
-| `contentScale` | String | Масштабирование: `crop`, `fit`, `fillBounds`, `fillWidth`, `fillHeight`, `inside`, `none` |
-| `cornerRadius` | Int | Радиус скругления углов в dp |
-| `alpha` | Float | Прозрачность 0.0-1.0 |
-| `visible` | Boolean | Видимость |
-| `placeholder` | String | Текст при загрузке |
-| `contentDescription` | String | Описание для accessibility |
+| Свойство             | Тип     | Описание                                                                                  |
+| -------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `src`                | String  | URL изображения (поддерживает выражения)                                                  |
+| `width`              | Int     | Ширина в dp                                                                               |
+| `height`             | Int     | Высота в dp                                                                               |
+| `contentScale`       | String  | Масштабирование: `crop`, `fit`, `fillBounds`, `fillWidth`, `fillHeight`, `inside`, `none` |
+| `cornerRadius`       | Int     | Радиус скругления углов в dp                                                              |
+| `alpha`              | Float   | Прозрачность 0.0-1.0                                                                      |
+| `visible`            | Boolean | Видимость                                                                                 |
+| `placeholder`        | String  | Текст при загрузке                                                                        |
+| `contentDescription` | String  | Описание для accessibility                                                                |
 
 ### Динамические изображения
 
@@ -452,16 +452,18 @@ fun MyScreen() {
     "items": "@{ photos }",
     "spacing": 8
   },
-  "children": [{
-    "type": "image",
-    "props": {
-      "src": "@{ item.url }",
-      "width": 120,
-      "height": 90,
-      "contentScale": "crop",
-      "cornerRadius": 8
+  "children": [
+    {
+      "type": "image",
+      "props": {
+        "src": "@{ item.url }",
+        "width": 120,
+        "height": 90,
+        "contentScale": "crop",
+        "cornerRadius": 8
+      }
     }
-  }]
+  ]
 }
 ```
 
