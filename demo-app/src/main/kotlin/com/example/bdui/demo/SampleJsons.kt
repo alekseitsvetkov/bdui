@@ -1,8 +1,5 @@
 package com.example.bdui.demo
 
-/**
- * Sample JSON documents demonstrating various BDUI features.
- */
 object SampleJsons {
 
     /**
