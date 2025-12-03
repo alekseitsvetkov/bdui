@@ -1,10 +1,10 @@
 package com.example.bdui.core
 
 /**
- * Represents a runtime value in the BDUI expression system.
+ * Представляет значение времени выполнения в системе выражений BDUI.
  * 
- * Note: We don't use data classes here because they generate their own toString()
- * which would override our custom implementation.
+ * Примечание: Мы не используем data-классы, потому что они генерируют свой toString(),
+ * который переопределил бы нашу пользовательскую реализацию.
  */
 sealed class Value {
     class Bool(val v: Boolean) : Value() {
@@ -23,8 +23,8 @@ sealed class Value {
     }
     
     /**
-     * Object value - a map of string keys to Value instances.
-     * Supports dot notation access in expressions: item.name, item.price
+     * Объектное значение - словарь строковых ключей и экземпляров Value.
+     * Поддерживает доступ через точечную нотацию в выражениях: item.name, item.price
      */
     class Obj(val fields: Map<String, Value>) : Value() {
         override fun equals(other: Any?): Boolean = other is Obj && fields == other.fields
@@ -34,8 +34,8 @@ sealed class Value {
     }
     
     /**
-     * Array value - a list of Values.
-     * Useful for list data binding.
+     * Массив значений - список экземпляров Value.
+     * Полезен для привязки данных к спискам.
      */
     class Arr(val items: List<Value>) : Value() {
         override fun equals(other: Any?): Boolean = other is Arr && items == other.items

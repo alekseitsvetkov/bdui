@@ -1,7 +1,7 @@
 package com.example.bdui.core
 
 /**
- * Engine for parsing and evaluating BDUI expressions.
+ * Движок для парсинга и вычисления выражений BDUI.
  */
 class ExpressionEngine {
     private val parser = ExpressionParser()
@@ -15,12 +15,12 @@ class ExpressionEngine {
 }
 
 /**
- * Evaluates a DynamicValue against the given context.
+ * Вычисляет DynamicValue в заданном контексте.
  * 
- * @param engine Expression evaluation engine
- * @param ctx Evaluation context with variables
- * @param converter Function to convert Value to the target type
- * @return The evaluated value or null if conversion fails
+ * @param engine Движок вычисления выражений
+ * @param ctx Контекст вычисления с переменными
+ * @param converter Функция для преобразования Value в целевой тип
+ * @return Вычисленное значение или null, если преобразование не удалось
  */
 fun <T> DynamicValue<T>.evaluate(
     engine: ExpressionEngine,
@@ -34,15 +34,15 @@ fun <T> DynamicValue<T>.evaluate(
         converter(v)
     }
     is DynamicValue.Conditional -> {
-        // Check main condition
+        // Проверяем основное условие
         val condAst = engine.parse(condition)
         val condVal = condAst.eval(ctx)
         
         if (condVal.asBoolean()) {
-            // Main condition is true
+            // Основное условие истинно
             thenValue.evaluate(engine, ctx, converter)
         } else {
-            // Check elseif branches in order
+            // Проверяем ветки elseif по порядку
             var result: T? = null
             var found = false
             
@@ -58,7 +58,7 @@ fun <T> DynamicValue<T>.evaluate(
             }
             
             if (!found) {
-                // No elseif matched, use else branch
+                // Ни одна ветка elseif не сработала, используем ветку else
                 result = elseValue?.evaluate(engine, ctx, converter)
             }
             

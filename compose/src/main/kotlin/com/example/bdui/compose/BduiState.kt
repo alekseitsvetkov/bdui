@@ -10,8 +10,8 @@ import com.example.bdui.core.Value
 import com.example.bdui.core.jsonElementToValue
 
 /**
- * Holds the mutable state for a BDUI document.
- * Variables can be updated at runtime and the UI will automatically recompose.
+ * Хранит изменяемое состояние для документа BDUI.
+ * Переменные можно обновлять во время выполнения, и UI автоматически перекомпозируется.
  */
 @Stable
 class BduiState(
@@ -22,52 +22,52 @@ class BduiState(
     private val _variables: SnapshotStateMap<String, Value> = mutableStateMapOf()
     
     /**
-     * Current variable values (observable).
+     * Текущие значения переменных (наблюдаемые).
      */
     val variables: Map<String, Value> get() = _variables
     
     init {
-        // Initialize with document variables
+        // Инициализируем переменными документа
         document.variables.forEach { (key, jsonElement) ->
             _variables[key] = jsonElementToValue(jsonElement)
         }
     }
     
     /**
-     * Get a variable value.
+     * Получить значение переменной.
      */
     fun getVariable(name: String): Value = _variables[name] ?: Value.Null
     
     /**
-     * Set a variable value. This will trigger recomposition.
+     * Установить значение переменной. Это вызовет рекомпозицию.
      */
     fun setVariable(name: String, value: Value) {
         _variables[name] = value
     }
     
     /**
-     * Set a boolean variable.
+     * Установить булеву переменную.
      */
     fun setBoolean(name: String, value: Boolean) {
         _variables[name] = Value.Bool(value)
     }
     
     /**
-     * Set a string variable.
+     * Установить строковую переменную.
      */
     fun setString(name: String, value: String) {
         _variables[name] = Value.Str(value)
     }
     
     /**
-     * Set a number variable.
+     * Установить числовую переменную.
      */
     fun setNumber(name: String, value: Double) {
         _variables[name] = Value.Num(value)
     }
     
     /**
-     * Toggle a boolean variable.
+     * Переключить булеву переменную.
      */
     fun toggleBoolean(name: String) {
         val current = (_variables[name] as? Value.Bool)?.v ?: false
@@ -75,7 +75,7 @@ class BduiState(
     }
     
     /**
-     * Increment a numeric variable.
+     * Увеличить числовую переменную.
      */
     fun incrementNumber(name: String, delta: Double = 1.0) {
         val current = (_variables[name] as? Value.Num)?.v ?: 0.0
@@ -84,7 +84,7 @@ class BduiState(
 }
 
 /**
- * Remember a BduiState for the given document.
+ * Запомнить BduiState для данного документа.
  */
 @Composable
 fun rememberBduiState(document: BduiDocument): BduiState {

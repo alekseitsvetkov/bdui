@@ -4,10 +4,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
 
 /**
- * Root document for a BDUI screen/widget.
+ * Корневой документ для экрана/виджета BDUI.
  * 
- * @param variables Global variables available to all expressions
- * @param root The root UI node
+ * @param variables Глобальные переменные, доступные всем выражениям
+ * @param root Корневой UI-узел
  */
 @Serializable
 data class BduiDocument(
@@ -16,14 +16,14 @@ data class BduiDocument(
 )
 
 /**
- * Represents a UI component node.
+ * Представляет узел UI-компонента.
  * 
- * @param id Optional unique identifier for the node
- * @param type Component type (e.g., "column", "row", "text", "button")
- * @param props Component properties (can be static or dynamic)
- * @param variables Local variables scoped to this node and its children
- * @param animations Animation configurations for properties
- * @param children Child nodes
+ * @param id Опциональный уникальный идентификатор узла
+ * @param type Тип компонента (например, "column", "row", "text", "button")
+ * @param props Свойства компонента (могут быть статическими или динамическими)
+ * @param variables Локальные переменные, доступные этому узлу и его потомкам
+ * @param animations Конфигурации анимаций для свойств
+ * @param children Дочерние узлы
  */
 @Serializable
 data class Node(
@@ -36,7 +36,7 @@ data class Node(
 )
 
 /**
- * JSON parser for BDUI documents.
+ * JSON-парсер для документов BDUI.
  */
 object BduiJson {
     private val json = Json {
@@ -49,12 +49,12 @@ object BduiJson {
 }
 
 // ============================================================================
-// Helper functions for converting JSON to runtime types
+// Вспомогательные функции для преобразования JSON в типы времени выполнения
 // ============================================================================
 
 /**
- * Converts a JsonElement to a runtime Value.
- * Supports primitives, objects, and arrays.
+ * Преобразует JsonElement в значение Value времени выполнения.
+ * Поддерживает примитивы, объекты и массивы.
  */
 fun jsonElementToValue(el: JsonElement): Value = when (el) {
     is JsonPrimitive -> {
@@ -76,7 +76,7 @@ fun jsonElementToValue(el: JsonElement): Value = when (el) {
 }
 
 /**
- * Extracts the expression from a string, removing @{ } wrapper if present.
+ * Извлекает выражение из строки, удаляя обёртку @{ }, если она присутствует.
  */
 private fun extractExpression(raw: String): String {
     return if (raw.startsWith("@{") && raw.endsWith("}")) {
@@ -87,7 +87,7 @@ private fun extractExpression(raw: String): String {
 }
 
 /**
- * Parses elseif branches from a JsonArray.
+ * Парсит ветки elseif из JsonArray.
  */
 private fun <T> parseElseIfBranches(
     elseIfArray: JsonArray,
@@ -106,11 +106,11 @@ private fun <T> parseElseIfBranches(
 }
 
 /**
- * Converts a JsonElement to a DynamicValue<String>.
- * Supports:
- * - Plain strings
- * - Expression strings starting with "@{" and ending with "}"
- * - Conditional objects with "if", "then", "elseif", "else" keys
+ * Преобразует JsonElement в DynamicValue<String>.
+ * Поддерживает:
+ * - Обычные строки
+ * - Строки-выражения, начинающиеся с "@{" и заканчивающиеся на "}"
+ * - Условные объекты с ключами "if", "then", "elseif", "else"
  */
 fun JsonElement.toDynamicString(): DynamicValue<String> = when (this) {
     is JsonPrimitive -> {
@@ -139,7 +139,7 @@ fun JsonElement.toDynamicString(): DynamicValue<String> = when (this) {
 }
 
 /**
- * Converts a JsonElement to a DynamicValue<Boolean>.
+ * Преобразует JsonElement в DynamicValue<Boolean>.
  */
 fun JsonElement.toDynamicBoolean(): DynamicValue<Boolean> = when (this) {
     is JsonPrimitive -> {
@@ -172,7 +172,7 @@ fun JsonElement.toDynamicBoolean(): DynamicValue<Boolean> = when (this) {
 }
 
 /**
- * Converts a JsonElement to a DynamicValue<Int>.
+ * Преобразует JsonElement в DynamicValue<Int>.
  */
 fun JsonElement.toDynamicInt(): DynamicValue<Int> = when (this) {
     is JsonPrimitive -> {
@@ -205,7 +205,7 @@ fun JsonElement.toDynamicInt(): DynamicValue<Int> = when (this) {
 }
 
 /**
- * Converts a JsonElement to a DynamicValue<Double>.
+ * Преобразует JsonElement в DynamicValue<Double>.
  */
 fun JsonElement.toDynamicDouble(): DynamicValue<Double> = when (this) {
     is JsonPrimitive -> {

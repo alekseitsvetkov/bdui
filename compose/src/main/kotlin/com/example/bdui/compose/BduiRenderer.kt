@@ -26,10 +26,10 @@ import com.example.bdui.core.*
 import kotlinx.serialization.json.*
 
 /**
- * Main entry point for rendering a BDUI document with reactive state.
+ * Главная точка входа для рендеринга документа BDUI с реактивным состоянием.
  * 
- * @param state The reactive state holder for the document
- * @param onAction Callback for handling user actions
+ * @param state Реактивный держатель состояния для документа
+ * @param onAction Callback для обработки действий пользователя
  */
 @Composable
 fun Bdui(
@@ -39,7 +39,7 @@ fun Bdui(
 ) {
     val engine = remember { ExpressionEngine() }
     
-    // Create EvalContext from reactive state - this will recompose when variables change
+    // Создаём EvalContext из реактивного состояния - будет рекомпозиция при изменении переменных
     val evalContext = EvalContext(state.variables)
     
     val ctx = RenderContext(
@@ -47,7 +47,7 @@ fun Bdui(
         engine = engine,
         state = state,
         onAction = { action ->
-            // Handle built-in actions
+            // Обрабатываем встроенные действия
             when (action) {
                 is BduiAction.SetVariable -> {
                     when (val value = action.value) {
@@ -62,7 +62,7 @@ fun Bdui(
                 }
                 else -> {}
             }
-            // Always forward to user callback
+            // Всегда передаём в пользовательский callback
             onAction(action)
         }
     )
@@ -73,8 +73,8 @@ fun Bdui(
 }
 
 /**
- * Convenience overload that creates a BduiState internally.
- * Use this for simple cases where you don't need to control state externally.
+ * Удобная перегрузка, создающая BduiState внутри.
+ * Используйте для простых случаев, когда не нужно управлять состоянием извне.
  */
 @Composable
 fun Bdui(
@@ -87,30 +87,30 @@ fun Bdui(
 }
 
 /**
- * Creates a new RenderContext with scoped variables from a node.
- * Local variables shadow parent variables with the same name.
+ * Создаёт новый RenderContext с локальными переменными из узла.
+ * Локальные переменные перекрывают родительские переменные с тем же именем.
  */
 private fun RenderContext.withScopedVariables(node: Node): RenderContext {
     if (node.variables.isEmpty()) {
         return this
     }
     
-    // Convert node's local variables to Values
+    // Преобразуем локальные переменные узла в Values
     val localVars = node.variables.mapValues { (_, v) -> jsonElementToValue(v) }
     
-    // Create new EvalContext that extends parent with local variables
+    // Создаём новый EvalContext, расширяющий родительский локальными переменными
     val scopedEvalContext = evalContext.withAdditional(localVars)
     
     return copy(evalContext = scopedEvalContext)
 }
 
 /**
- * Renders a single Node based on its type.
- * If the node has local variables, they are scoped to this node and its children.
+ * Рендерит отдельный узел на основе его типа.
+ * Если у узла есть локальные переменные, они доступны этому узлу и его потомкам.
  */
 @Composable
 fun RenderNode(node: Node, ctx: RenderContext) {
-    // Apply scoped variables if present
+    // Применяем локальные переменные, если есть
     val scopedCtx = ctx.withScopedVariables(node)
     
     when (node.type) {
@@ -125,13 +125,13 @@ fun RenderNode(node: Node, ctx: RenderContext) {
         "lazy_column" -> RenderLazyColumn(node, scopedCtx)
         "lazy_row" -> RenderLazyRow(node, scopedCtx)
         else -> {
-            // Unknown type - render nothing but could log a warning
+            // Неизвестный тип - ничего не рендерим, но можно логировать предупреждение
         }
     }
 }
 
 // ============================================================================
-// Layout Components
+// Компоненты разметки
 // ============================================================================
 
 @Composable
@@ -144,7 +144,7 @@ private fun RenderColumn(node: Node, ctx: RenderContext) {
         else -> Alignment.Start
     }
     
-    // Support dynamic backgroundColor expressions
+    // Поддержка динамических выражений backgroundColor
     val backgroundColorJson = node.props["backgroundColor"]
     val backgroundColor = backgroundColorJson?.let {
         val dv = it.toDynamicString()
@@ -185,7 +185,7 @@ private fun RenderRow(node: Node, ctx: RenderContext) {
         else -> Arrangement.spacedBy(spacing.dp)
     }
     
-    // Support dynamic backgroundColor expressions
+    // Поддержка динамических выражений backgroundColor
     val backgroundColorJson = node.props["backgroundColor"]
     val backgroundColor = backgroundColorJson?.let {
         val dv = it.toDynamicString()
@@ -209,16 +209,16 @@ private fun RenderRow(node: Node, ctx: RenderContext) {
 }
 
 /**
- * Renders a LazyColumn with either:
- * - Static children (renders all children lazily)
- * - Data-driven items (uses "items" prop with "itemTemplate" child)
+ * Рендерит LazyColumn с одним из вариантов:
+ * - Статические дочерние элементы (рендерит все элементы лениво)
+ * - Элементы на основе данных (использует проп "items" с дочерним шаблоном)
  * 
- * Data-driven example:
+ * Пример на основе данных:
  * ```json
  * {
  *   "type": "lazy_column",
  *   "props": {
- *     "items": "@{ users }",  // or direct array: [{"name": "A"}, {"name": "B"}]
+ *     "items": "@{ users }",  // или прямой массив: [{"name": "A"}, {"name": "B"}]
  *     "spacing": 8
  *   },
  *   "children": [{
@@ -233,7 +233,7 @@ private fun RenderLazyColumn(node: Node, ctx: RenderContext) {
     val padding = node.props["padding"]?.jsonPrimitive?.intOrNull ?: 0
     val spacing = node.props["spacing"]?.jsonPrimitive?.intOrNull ?: 0
     val height = node.props["height"]?.jsonPrimitive?.intOrNull
-    val maxHeight = node.props["maxHeight"]?.jsonPrimitive?.intOrNull ?: 300 // Default max height
+    val maxHeight = node.props["maxHeight"]?.jsonPrimitive?.intOrNull ?: 300 // Максимальная высота по умолчанию
     val backgroundColor = node.props["backgroundColor"]?.let { parseColor(it.jsonPrimitive.content) }
     val horizontalAlignment = when (node.props["horizontalAlignment"]?.jsonPrimitive?.content) {
         "center" -> Alignment.CenterHorizontally
@@ -241,7 +241,7 @@ private fun RenderLazyColumn(node: Node, ctx: RenderContext) {
         else -> Alignment.Start
     }
     
-    // Check if this is data-driven (has "items" prop) or static children
+    // Проверяем, это режим на основе данных (есть проп "items") или статические дочерние элементы
     val itemsJson = node.props["items"]
     
     LazyColumn(
@@ -249,18 +249,18 @@ private fun RenderLazyColumn(node: Node, ctx: RenderContext) {
             .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
             .padding(padding.dp)
             .fillMaxWidth()
-            // Must have bounded height - use explicit height or maxHeight constraint
+            // Должна быть ограниченная высота - используем явную высоту или ограничение maxHeight
             .then(if (height != null) Modifier.height(height.dp) else Modifier.heightIn(max = maxHeight.dp)),
         verticalArrangement = Arrangement.spacedBy(spacing.dp),
         horizontalAlignment = horizontalAlignment
     ) {
         if (itemsJson != null && node.children.isNotEmpty()) {
-            // Data-driven mode: render template for each item
+            // Режим на основе данных: рендерим шаблон для каждого элемента
             val items = resolveItemsArray(itemsJson, ctx)
-            val template = node.children.first() // Use first child as template
+            val template = node.children.first() // Используем первый дочерний элемент как шаблон
             
             itemsIndexed(items) { index, itemData ->
-                // Create scoped context with item and index variables
+                // Создаём контекст с переменными item и index
                 val itemVars = mapOf(
                     "item" to itemData,
                     "index" to Value.Num(index.toDouble())
@@ -269,7 +269,7 @@ private fun RenderLazyColumn(node: Node, ctx: RenderContext) {
                 RenderNode(template, itemCtx)
             }
         } else {
-            // Static mode: render children lazily
+            // Статический режим: рендерим дочерние элементы лениво
             items(node.children.size) { index ->
                 RenderNode(node.children[index], ctx)
             }
@@ -278,7 +278,7 @@ private fun RenderLazyColumn(node: Node, ctx: RenderContext) {
 }
 
 /**
- * Renders a LazyRow with either static children or data-driven items.
+ * Рендерит LazyRow со статическими дочерними элементами или элементами на основе данных.
  */
 @Composable
 private fun RenderLazyRow(node: Node, ctx: RenderContext) {
@@ -322,18 +322,18 @@ private fun RenderLazyRow(node: Node, ctx: RenderContext) {
 }
 
 /**
- * Resolves items array from JSON - can be a direct array or an expression referencing a variable.
+ * Разрешает массив элементов из JSON - может быть прямым массивом или выражением, ссылающимся на переменную.
  */
 private fun resolveItemsArray(itemsJson: JsonElement, ctx: RenderContext): List<Value> {
     return when (itemsJson) {
         is JsonArray -> {
-            // Direct array in JSON
+            // Прямой массив в JSON
             itemsJson.map { element ->
                 jsonElementToValue(element)
             }
         }
         is JsonPrimitive -> {
-            // Could be an expression like "@{ users }"
+            // Может быть выражением вида "@{ users }"
             val content = itemsJson.content
             if (content.startsWith("@{") && content.endsWith("}")) {
                 val expr = content.removePrefix("@{").removeSuffix("}").trim()
@@ -344,7 +344,7 @@ private fun resolveItemsArray(itemsJson: JsonElement, ctx: RenderContext): List<
                     else -> listOf(result)
                 }
             } else {
-                // Plain variable name
+                // Простое имя переменной
                 val value = ctx.evalContext.resolve(content)
                 when (value) {
                     is Value.Arr -> value.items
@@ -354,7 +354,7 @@ private fun resolveItemsArray(itemsJson: JsonElement, ctx: RenderContext): List<
             }
         }
         is JsonObject -> {
-            // Could be a more complex structure - for now treat as single item
+            // Может быть более сложной структурой - пока обрабатываем как один элемент
             listOf(jsonElementToValue(itemsJson))
         }
         else -> emptyList()
@@ -378,12 +378,12 @@ private fun RenderBox(node: Node, ctx: RenderContext) {
         else -> Alignment.TopStart
     }
     
-    // Support dynamic and animated background color
+    // Поддержка динамического и анимированного цвета фона
     val backgroundColorDv = backgroundColorJson?.toDynamicString()
     val rawColor = backgroundColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }
         ?.let { parseColor(it) }
     
-    // Check for animation config
+    // Проверяем конфигурацию анимации
     val colorAnimConfig = parseAnimationConfig(node.animations["backgroundColor"])
     val backgroundColor = if (rawColor != null && colorAnimConfig != null) {
         animateColorValue(rawColor, colorAnimConfig).value
@@ -404,7 +404,7 @@ private fun RenderBox(node: Node, ctx: RenderContext) {
 }
 
 /**
- * Animated Box with support for visibility, size, and color animations.
+ * Анимированный Box с поддержкой анимаций видимости, размера и цвета.
  */
 @Composable
 private fun RenderAnimatedBox(node: Node, ctx: RenderContext) {
@@ -415,7 +415,7 @@ private fun RenderAnimatedBox(node: Node, ctx: RenderContext) {
     val visibleJson = node.props["visible"]
     val alphaJson = node.props["alpha"]
     
-    // Evaluate dynamic values
+    // Вычисляем динамические значения
     val paddingDv = paddingJson?.toDynamicInt()
     val widthDv = widthJson?.toDynamicInt()
     val heightDv = heightJson?.toDynamicInt()
@@ -430,7 +430,7 @@ private fun RenderAnimatedBox(node: Node, ctx: RenderContext) {
     val visible = visibleDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
     val rawAlpha = (alphaDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber() } ?: 1.0).toFloat()
     
-    // Get animation configs
+    // Получаем конфигурации анимаций
     val paddingAnimConfig = parseAnimationConfig(node.animations["padding"])
     val widthAnimConfig = parseAnimationConfig(node.animations["width"])
     val heightAnimConfig = parseAnimationConfig(node.animations["height"])
@@ -438,7 +438,7 @@ private fun RenderAnimatedBox(node: Node, ctx: RenderContext) {
     val visibilityAnimConfig = parseVisibilityAnimationConfig(node.animations["visible"])
     val alphaAnimConfig = parseAnimationConfig(node.animations["alpha"])
     
-    // Apply animations
+    // Применяем анимации
     val animatedPadding = animateDpValue(rawPadding.dp, paddingAnimConfig).value
     val animatedWidth = rawWidth?.let { animateDpValue(it.dp, widthAnimConfig).value }
     val animatedHeight = rawHeight?.let { animateDpValue(it.dp, heightAnimConfig).value }
@@ -512,18 +512,18 @@ private fun RenderSpacer(node: Node, ctx: RenderContext) {
     val heightJson = node.props["height"]
     val widthJson = node.props["width"]
     
-    // Support dynamic height/width via expressions
+    // Поддержка динамической высоты/ширины через выражения
     val heightDv = heightJson?.toDynamicInt()
     val widthDv = widthJson?.toDynamicInt()
     
     val rawHeight = heightDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
     val rawWidth = widthDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() }
     
-    // Get animation configs
+    // Получаем конфигурации анимаций
     val heightAnimConfig = parseAnimationConfig(node.animations["height"])
     val widthAnimConfig = parseAnimationConfig(node.animations["width"])
     
-    // Apply animations
+    // Применяем анимации
     val height = rawHeight?.let { animateDpValue(it.dp, heightAnimConfig).value }
     val width = rawWidth?.let { animateDpValue(it.dp, widthAnimConfig).value }
     
@@ -535,21 +535,21 @@ private fun RenderSpacer(node: Node, ctx: RenderContext) {
 }
 
 // ============================================================================
-// Content Components
+// Контентные компоненты
 // ============================================================================
 
 /**
- * Renders an Image from URL with loading and error states.
+ * Рендерит изображение по URL с состояниями загрузки и ошибки.
  * 
- * Props:
- * - src: URL of the image (required, supports expressions)
- * - width: Width in dp (optional)
- * - height: Height in dp (optional)
- * - contentScale: "crop", "fit", "fillWidth", "fillHeight", "inside", "none" (default: "fit")
- * - cornerRadius: Corner radius in dp (optional)
- * - placeholder: Placeholder text while loading (optional)
- * - alpha: Opacity 0.0-1.0 (optional, supports expressions)
- * - visible: Visibility (optional, supports expressions)
+ * Свойства:
+ * - src: URL изображения (обязательно, поддерживает выражения)
+ * - width: Ширина в dp (опционально)
+ * - height: Высота в dp (опционально)
+ * - contentScale: "crop", "fit", "fillWidth", "fillHeight", "inside", "none" (по умолчанию: "fit")
+ * - cornerRadius: Радиус скругления углов в dp (опционально)
+ * - placeholder: Текст-заглушка при загрузке (опционально)
+ * - alpha: Прозрачность 0.0-1.0 (опционально, поддерживает выражения)
+ * - visible: Видимость (опционально, поддерживает выражения)
  */
 @Composable
 private fun RenderImage(node: Node, ctx: RenderContext) {
@@ -560,7 +560,7 @@ private fun RenderImage(node: Node, ctx: RenderContext) {
     val alphaJson = node.props["alpha"]
     val cornerRadiusJson = node.props["cornerRadius"]
     
-    // Evaluate dynamic values
+    // Вычисляем динамические значения
     val srcDv = srcJson.toDynamicString()
     val widthDv = widthJson?.toDynamicInt()
     val heightDv = heightJson?.toDynamicInt()
@@ -575,7 +575,7 @@ private fun RenderImage(node: Node, ctx: RenderContext) {
     val alpha = (alphaDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber() } ?: 1.0).toFloat()
     val cornerRadius = cornerRadiusDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() } ?: 0
     
-    // Parse content scale
+    // Парсим масштабирование контента
     val contentScale = when (node.props["contentScale"]?.jsonPrimitive?.content) {
         "crop" -> ContentScale.Crop
         "fit" -> ContentScale.Fit
@@ -591,11 +591,11 @@ private fun RenderImage(node: Node, ctx: RenderContext) {
     
     if (!visible) return
     
-    // Animation configs
+    // Конфигурации анимаций
     val alphaAnimConfig = parseAnimationConfig(node.animations["alpha"])
     val animatedAlpha = animateFloatValue(alpha, alphaAnimConfig).value
     
-    // Default size for loading/error states when dimensions not specified
+    // Размер по умолчанию для состояний загрузки/ошибки, когда размеры не указаны
     val defaultSize = 48
     val effectiveWidth = width ?: defaultSize
     val effectiveHeight = height ?: defaultSize
@@ -654,7 +654,7 @@ private fun RenderText(node: Node, ctx: RenderContext) {
     val textSizeDv = textSizeJson?.toDynamicInt()
     val alphaDv = alphaJson?.toDynamicDouble()
 
-    // Evaluate dynamically
+    // Вычисляем динамически
     val text = textDv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() } ?: ""
     val visible = visibleDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
     val rawTextColor = textColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }
@@ -662,13 +662,13 @@ private fun RenderText(node: Node, ctx: RenderContext) {
     val rawTextSize = textSizeDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() } ?: 14
     val rawAlpha = (alphaDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber() } ?: 1.0).toFloat()
 
-    // Get animation configs
+    // Получаем конфигурации анимаций
     val colorAnimConfig = parseAnimationConfig(node.animations["textColor"])
     val sizeAnimConfig = parseAnimationConfig(node.animations["textSize"])
     val alphaAnimConfig = parseAnimationConfig(node.animations["alpha"])
     val visibilityAnimConfig = parseVisibilityAnimationConfig(node.animations["visible"])
     
-    // Apply animations
+    // Применяем анимации
     val textColor = if (rawTextColor != Color.Unspecified && colorAnimConfig != null) {
         animateColorValue(rawTextColor, colorAnimConfig).value
     } else {
@@ -684,7 +684,7 @@ private fun RenderText(node: Node, ctx: RenderContext) {
         else -> null
     }
 
-    // Handle visibility animation
+    // Обрабатываем анимацию видимости
     if (visibilityAnimConfig != null) {
         val visibleState = remember { androidx.compose.animation.core.MutableTransitionState(visible) }
         visibleState.targetState = visible
@@ -723,16 +723,16 @@ private fun RenderButton(node: Node, ctx: RenderContext) {
     val enabledDv = enabledJson?.toDynamicBoolean()
     val backgroundColorDv = backgroundColorJson?.toDynamicString()
 
-    // Evaluate dynamically
+    // Вычисляем динамически
     val text = textDv.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() } ?: ""
     val enabled = enabledDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asBoolean() } ?: true
     val rawBackgroundColor = backgroundColorDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asString() }
         ?.let { parseColor(it) }
     
-    // Get animation config
+    // Получаем конфигурацию анимации
     val colorAnimConfig = parseAnimationConfig(node.animations["backgroundColor"])
     
-    // Apply animation
+    // Применяем анимацию
     val backgroundColor = rawBackgroundColor?.let {
         if (colorAnimConfig != null) {
             animateColorValue(it, colorAnimConfig).value
@@ -743,14 +743,14 @@ private fun RenderButton(node: Node, ctx: RenderContext) {
     
     val actionId = node.props["actionId"]?.jsonPrimitive?.content
     
-    // Check for special actions in props
+    // Проверяем специальные действия в пропсах
     val toggleVar = node.props["toggleVariable"]?.jsonPrimitive?.content
     val setVar = node.props["setVariable"]?.jsonPrimitive?.content
     val setVarValue = node.props["setVariableValue"]
 
     Button(
         onClick = { 
-            // Handle special variable actions
+            // Обрабатываем специальные действия с переменными
             toggleVar?.let { 
                 ctx.onAction(BduiAction.ToggleVariable(it))
             }
@@ -763,7 +763,7 @@ private fun RenderButton(node: Node, ctx: RenderContext) {
                     else -> {}
                 }
             }
-            // Always fire click action
+            // Всегда вызываем действие клика
             ctx.onAction(BduiAction.Click(node.id, actionId))
         },
         enabled = enabled,
@@ -778,11 +778,11 @@ private fun RenderButton(node: Node, ctx: RenderContext) {
 }
 
 // ============================================================================
-// Utilities
+// Утилиты
 // ============================================================================
 
 /**
- * Parses a color string in hex format (#RRGGBB or #AARRGGBB).
+ * Парсит строку цвета в hex-формате (#RRGGBB или #AARRGGBB).
  */
 private fun parseColor(colorString: String): Color? {
     if (!colorString.startsWith("#")) return null

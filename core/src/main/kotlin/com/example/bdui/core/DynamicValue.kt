@@ -1,19 +1,19 @@
 package com.example.bdui.core
 
 /**
- * Represents a value that can be:
- * - Static: a fixed value known at parse time
- * - Expression: a string expression to evaluate at runtime
- * - Conditional: an if-then-elseif-else structure
+ * Представляет значение, которое может быть:
+ * - Static: фиксированное значение, известное на этапе парсинга
+ * - Expression: строковое выражение для вычисления во время выполнения
+ * - Conditional: структура if-then-elseif-else
  */
 sealed class DynamicValue<out T> {
     data class Static<T>(val value: T) : DynamicValue<T>()
     data class Expression<T>(val expr: String) : DynamicValue<T>()
     
     /**
-     * Conditional value with optional elseif branches.
+     * Условное значение с опциональными ветками elseif.
      * 
-     * JSON format:
+     * Формат JSON:
      * ```json
      * {
      *   "if": "@{ condition1 }",
@@ -35,7 +35,7 @@ sealed class DynamicValue<out T> {
 }
 
 /**
- * Represents an elseif branch in a conditional.
+ * Представляет ветку elseif в условном выражении.
  */
 data class ElseIfBranch<out T>(
     val condition: String,

@@ -4,8 +4,8 @@ import com.example.bdui.core.EvalContext
 import com.example.bdui.core.ExpressionEngine
 
 /**
- * Context passed through the rendering tree.
- * Contains everything needed to evaluate expressions and render components.
+ * Контекст, передаваемый через дерево рендеринга.
+ * Содержит всё необходимое для вычисления выражений и рендеринга компонентов.
  */
 data class RenderContext(
     val evalContext: EvalContext,
@@ -15,28 +15,28 @@ data class RenderContext(
 )
 
 /**
- * Represents an action triggered by user interaction.
+ * Представляет действие, вызванное взаимодействием пользователя.
  */
 sealed class BduiAction {
     /**
-     * A click action on a component.
-     * @param nodeId The ID of the node that was clicked
-     * @param actionId Optional action identifier from the JSON
+     * Действие клика на компоненте.
+     * @param nodeId ID узла, по которому кликнули
+     * @param actionId Опциональный идентификатор действия из JSON
      */
     data class Click(val nodeId: String?, val actionId: String?) : BduiAction()
     
     /**
-     * A custom action with arbitrary payload.
+     * Пользовательское действие с произвольными данными.
      */
     data class Custom(val nodeId: String?, val type: String, val payload: Map<String, Any?>) : BduiAction()
     
     /**
-     * Action to set a variable value.
+     * Действие для установки значения переменной.
      */
     data class SetVariable(val name: String, val value: Any?) : BduiAction()
     
     /**
-     * Action to toggle a boolean variable.
+     * Действие для переключения булевой переменной.
      */
     data class ToggleVariable(val name: String) : BduiAction()
 }

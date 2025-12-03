@@ -1,15 +1,15 @@
 package com.example.bdui.core
 
 private enum class TokenType {
-    // Literals and identifiers
+    // Литералы и идентификаторы
     IDENT, STRING, NUMBER, TRUE, FALSE,
     
-    // Logical operators
+    // Логические операторы
     AND,        // &&
     OR,         // ||
     BANG,       // !
     
-    // Comparison operators
+    // Операторы сравнения
     EQEQ,       // ==
     BANGEQ,     // !=
     LT,         // <
@@ -17,35 +17,35 @@ private enum class TokenType {
     LTE,        // <=
     GTE,        // >=
     
-    // Arithmetic operators
+    // Арифметические операторы
     PLUS,       // +
     MINUS,      // -
     STAR,       // *
     SLASH,      // /
     PERCENT,    // %
     
-    // Ternary operator
+    // Тернарный оператор
     QUESTION,   // ?
     COLON,      // :
     
-    // Grouping and function calls
+    // Группировка и вызовы функций
     LPAREN,     // (
     RPAREN,     // )
     COMMA,      // ,
     
-    // Member access
+    // Доступ к членам
     DOT,        // .
     LBRACKET,   // [
     RBRACKET,   // ]
     
-    // End of input
+    // Конец ввода
     EOF
 }
 
 private data class Token(val type: TokenType, val text: String)
 
 /**
- * Lexer for tokenizing BDUI expressions.
+ * Лексер для токенизации выражений BDUI.
  */
 private class Lexer(private val input: String) {
     private var pos: Int = 0
@@ -140,7 +140,7 @@ private class Lexer(private val input: String) {
     }
 
     private fun readString(): Token {
-        pos++ // skip opening quote
+        pos++ // пропускаем открывающую кавычку
         val sb = StringBuilder()
         val start = pos
         while (pos < length && input[pos] != '"') {
@@ -162,7 +162,7 @@ private class Lexer(private val input: String) {
         if (pos >= length || input[pos] != '"') {
             throw parseError("Unterminated string literal starting at $start")
         }
-        pos++ // skip closing quote
+        pos++ // пропускаем закрывающую кавычку
         return Token(TokenType.STRING, sb.toString())
     }
 
@@ -193,9 +193,9 @@ private class Lexer(private val input: String) {
 }
 
 /**
- * Recursive-descent parser for BDUI expressions.
+ * Рекурсивный нисходящий парсер для выражений BDUI.
  * 
- * Grammar (from lowest to highest precedence):
+ * Грамматика (от низшего к высшему приоритету):
  * ```
  * expression     := ternary
  * ternary        := orExpr ("?" ternary ":" ternary)?
@@ -210,12 +210,12 @@ private class Lexer(private val input: String) {
  * functionCall   := IDENT "(" (expression ("," expression)*)? ")"
  * ```
  * 
- * Note: Ternary operator is right-associative:
- * `a ? b : c ? d : e` parses as `a ? b : (c ? d : e)`
+ * Примечание: Тернарный оператор правоассоциативен:
+ * `a ? b : c ? d : e` парсится как `a ? b : (c ? d : e)`
  * 
- * Built-in functions: len, upper, lower, trim, contains, startsWith, endsWith,
+ * Встроенные функции: len, upper, lower, trim, contains, startsWith, endsWith,
  * substring, replace, concat, abs, round, floor, ceil, min, max, sqrt, pow,
- * format, formatNumber, if, default, isNull, and more.
+ * format, formatNumber, if, default, isNull и другие.
  */
 class ExpressionParser {
     private lateinit var tokens: List<Token>
@@ -250,15 +250,15 @@ class ExpressionParser {
     }
 
     // ternary := orExpr ("?" ternary ":" ternary)?
-    // Right-associative
+    // Правоассоциативный
     private fun parseTernary(): Expr {
         val condition = parseOr()
         
         return if (current().type == TokenType.QUESTION) {
-            consume() // consume '?'
-            val thenExpr = parseTernary() // right-associative
+            consume() // поглощаем '?'
+            val thenExpr = parseTernary() // правоассоциативный
             expect(TokenType.COLON)
-            val elseExpr = parseTernary() // right-associative
+            val elseExpr = parseTernary() // правоассоциативный
             Expr.Ternary(condition, thenExpr, elseExpr)
         } else {
             condition
@@ -386,7 +386,7 @@ class ExpressionParser {
             }
             TokenType.IDENT -> {
                 consume()
-                // Check if this is a function call
+                // Проверяем, является ли это вызовом функции
                 if (current().type == TokenType.LPAREN) {
                     parseFunctionCall(t.text)
                 } else {
@@ -395,14 +395,14 @@ class ExpressionParser {
             }
             TokenType.LPAREN -> {
                 consume()
-                val inner = parseTernary() // Allow full expression inside parens
+                val inner = parseTernary() // Разрешаем полное выражение внутри скобок
                 expect(TokenType.RPAREN)
                 inner
             }
             else -> throw RuntimeException("Unexpected token in expression: ${t.type}")
         }
         
-        // Parse postfix operators: .member, [index]
+        // Парсим постфиксные операторы: .member, [index]
         expr = parsePostfix(expr)
         
         return expr
@@ -415,12 +415,12 @@ class ExpressionParser {
         while (true) {
             when (current().type) {
                 TokenType.DOT -> {
-                    consume() // consume '.'
+                    consume() // поглощаем '.'
                     val memberToken = expect(TokenType.IDENT)
                     result = Expr.MemberAccess(result, memberToken.text)
                 }
                 TokenType.LBRACKET -> {
-                    consume() // consume '['
+                    consume() // поглощаем '['
                     val indexExpr = parseTernary()
                     expect(TokenType.RBRACKET)
                     result = Expr.IndexAccess(result, indexExpr)
@@ -437,12 +437,12 @@ class ExpressionParser {
         expect(TokenType.LPAREN)
         val args = mutableListOf<Expr>()
         
-        // Check for empty argument list
+        // Проверяем пустой список аргументов
         if (current().type != TokenType.RPAREN) {
             args.add(parseTernary())
             
             while (current().type == TokenType.COMMA) {
-                consume() // consume ','
+                consume() // поглощаем ','
                 args.add(parseTernary())
             }
         }

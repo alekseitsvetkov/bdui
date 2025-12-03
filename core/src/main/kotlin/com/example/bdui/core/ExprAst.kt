@@ -1,7 +1,7 @@
 package com.example.bdui.core
 
 /**
- * Abstract Syntax Tree for BDUI expressions.
+ * Абстрактное синтаксическое дерево для выражений BDUI.
  */
 sealed class Expr {
     data class Literal(val value: Value) : Expr()
@@ -10,47 +10,47 @@ sealed class Expr {
     data class Binary(val left: Expr, val op: BinaryOp, val right: Expr) : Expr()
     
     /**
-     * Ternary conditional expression: condition ? thenExpr : elseExpr
+     * Тернарное условное выражение: condition ? thenExpr : elseExpr
      */
     data class Ternary(val condition: Expr, val thenExpr: Expr, val elseExpr: Expr) : Expr()
     
     /**
-     * Function call expression: functionName(arg1, arg2, ...)
+     * Выражение вызова функции: functionName(arg1, arg2, ...)
      */
     data class FunctionCall(val name: String, val args: List<Expr>) : Expr()
     
     /**
-     * Member access expression: object.field or object["field"]
+     * Выражение доступа к члену объекта: object.field или object["field"]
      */
     data class MemberAccess(val obj: Expr, val member: String) : Expr()
     
     /**
-     * Index access expression: array[index]
+     * Выражение доступа по индексу: array[index]
      */
     data class IndexAccess(val obj: Expr, val index: Expr) : Expr()
 }
 
 enum class UnaryOp { 
     NOT,    // !
-    MINUS   // - (unary negation)
+    MINUS   // - (унарное отрицание)
 }
 
 enum class BinaryOp { 
-    // Logical
+    // Логические
     AND,    // &&
     OR,     // ||
     
-    // Equality
+    // Равенство
     EQ,     // ==
     NEQ,    // !=
     
-    // Comparison
+    // Сравнение
     LT,     // <
     GT,     // >
     LTE,    // <=
     GTE,    // >=
     
-    // Arithmetic
+    // Арифметические
     PLUS,   // +
     MINUS,  // -
     MUL,    // *
@@ -59,7 +59,7 @@ enum class BinaryOp {
 }
 
 /**
- * Evaluation context that holds variable values.
+ * Контекст вычисления, содержащий значения переменных.
  */
 class EvalContext(
     private val variables: Map<String, Value>
@@ -72,7 +72,7 @@ class EvalContext(
 }
 
 /**
- * Evaluates an expression AST against a given context.
+ * Вычисляет AST выражения в заданном контексте.
  */
 fun Expr.eval(ctx: EvalContext): Value = when (this) {
     is Expr.Literal -> value
@@ -88,21 +88,21 @@ fun Expr.eval(ctx: EvalContext): Value = when (this) {
         val l = left.eval(ctx)
         val r = right.eval(ctx)
         when (op) {
-            // Logical
+            // Логические
             BinaryOp.AND -> Value.Bool(l.asBoolean() && r.asBoolean())
             BinaryOp.OR -> Value.Bool(l.asBoolean() || r.asBoolean())
             
-            // Equality
+            // Равенство
             BinaryOp.EQ -> Value.Bool(valuesEqual(l, r))
             BinaryOp.NEQ -> Value.Bool(!valuesEqual(l, r))
             
-            // Comparison
+            // Сравнение
             BinaryOp.LT -> Value.Bool(compareValues(l, r) < 0)
             BinaryOp.GT -> Value.Bool(compareValues(l, r) > 0)
             BinaryOp.LTE -> Value.Bool(compareValues(l, r) <= 0)
             BinaryOp.GTE -> Value.Bool(compareValues(l, r) >= 0)
             
-            // Arithmetic
+            // Арифметические
             BinaryOp.PLUS -> {
                 when {
                     l is Value.Num && r is Value.Num -> Value.Num(l.v + r.v)
@@ -111,14 +111,14 @@ fun Expr.eval(ctx: EvalContext): Value = when (this) {
             }
             BinaryOp.MINUS -> Value.Num(l.asNumber() - r.asNumber())
             BinaryOp.MUL -> Value.Num(l.asNumber() * r.asNumber())
-            // Division follows IEEE 754: x/0 = ±Infinity, 0/0 = NaN
+            // Деление по IEEE 754: x/0 = ±Infinity, 0/0 = NaN
             BinaryOp.DIV -> Value.Num(l.asNumber() / r.asNumber())
-            // Modulo follows IEEE 754: x%0 = NaN
+            // Остаток от деления по IEEE 754: x%0 = NaN
             BinaryOp.MOD -> Value.Num(l.asNumber() % r.asNumber())
         }
     }
     is Expr.Ternary -> {
-        // Short-circuit evaluation: only evaluate the branch that's taken
+        // Ленивое вычисление: вычисляем только ту ветку, которая выполняется
         val condValue = condition.eval(ctx)
         if (condValue.asBoolean()) {
             thenExpr.eval(ctx)
@@ -135,14 +135,14 @@ fun Expr.eval(ctx: EvalContext): Value = when (this) {
         when (objValue) {
             is Value.Obj -> objValue.get(member)
             is Value.Str -> {
-                // String properties
+                // Свойства строки
                 when (member) {
                     "length" -> Value.Num(objValue.v.length.toDouble())
                     else -> Value.Null
                 }
             }
             is Value.Arr -> {
-                // Array properties
+                // Свойства массива
                 when (member) {
                     "length", "size" -> Value.Num(objValue.size.toDouble())
                     "first" -> objValue.get(0)
@@ -159,11 +159,11 @@ fun Expr.eval(ctx: EvalContext): Value = when (this) {
         when (objValue) {
             is Value.Arr -> objValue.get(indexValue.asNumber().toInt())
             is Value.Obj -> {
-                // Allow obj["field"] syntax
+                // Поддержка синтаксиса obj["field"]
                 objValue.get(indexValue.asString())
             }
             is Value.Str -> {
-                // String indexing
+                // Индексация строки
                 val idx = indexValue.asNumber().toInt()
                 if (idx >= 0 && idx < objValue.v.length) {
                     Value.Str(objValue.v[idx].toString())
@@ -177,11 +177,11 @@ fun Expr.eval(ctx: EvalContext): Value = when (this) {
 }
 
 /**
- * Evaluates a built-in function with the given arguments.
+ * Вычисляет встроенную функцию с заданными аргументами.
  */
 private fun evaluateBuiltinFunction(name: String, args: List<Value>): Value {
     return when (name.lowercase()) {
-        // String functions
+        // Строковые функции
         "len", "length" -> {
             require(args.size == 1) { "len() requires 1 argument" }
             Value.Num(args[0].asString().length.toDouble())
@@ -227,7 +227,7 @@ private fun evaluateBuiltinFunction(name: String, args: List<Value>): Value {
         }
         "split" -> {
             require(args.size == 2) { "split() requires 2 arguments (string, delimiter)" }
-            // Return as comma-separated string for now (arrays not supported yet)
+            // Пока возвращаем строку с разделителями-запятыми (массивы ещё не поддерживаются)
             Value.Str(args[0].asString().split(args[1].asString()).joinToString(","))
         }
         "indexof" -> {
@@ -256,7 +256,7 @@ private fun evaluateBuiltinFunction(name: String, args: List<Value>): Value {
             Value.Str(str.padEnd(len, padChar))
         }
         
-        // Math functions
+        // Математические функции
         "abs" -> {
             require(args.size == 1) { "abs() requires 1 argument" }
             Value.Num(kotlin.math.abs(args[0].asNumber()))
@@ -327,7 +327,7 @@ private fun evaluateBuiltinFunction(name: String, args: List<Value>): Value {
             Value.Num(value.coerceIn(min, max))
         }
         
-        // Type conversion
+        // Преобразование типов
         "tostring", "str" -> {
             require(args.size == 1) { "toString() requires 1 argument" }
             Value.Str(args[0].toString())
@@ -341,7 +341,7 @@ private fun evaluateBuiltinFunction(name: String, args: List<Value>): Value {
             Value.Bool(args[0].asBoolean())
         }
         
-        // Utility functions
+        // Служебные функции
         "isnull", "isempty" -> {
             require(args.size == 1) { "isNull() requires 1 argument" }
             val arg = args[0]
@@ -362,17 +362,17 @@ private fun evaluateBuiltinFunction(name: String, args: List<Value>): Value {
             if (args[0].asBoolean()) args[1] else args[2]
         }
         
-        // Formatting
+        // Форматирование
         "format" -> {
             require(args.isNotEmpty()) { "format() requires at least 1 argument" }
             val template = args[0].asString()
             val formatArgs = args.drop(1)
             var result = template
-            // First pass: replace numbered placeholders {0}, {1}, etc.
+            // Первый проход: заменяем нумерованные плейсхолдеры {0}, {1} и т.д.
             formatArgs.forEachIndexed { index, value ->
                 result = result.replace("{$index}", value.toString())
             }
-            // Second pass: replace bare {} placeholders sequentially
+            // Второй проход: последовательно заменяем пустые плейсхолдеры {}
             formatArgs.forEach { value ->
                 result = result.replaceFirst("{}", value.toString())
             }
@@ -390,8 +390,8 @@ private fun evaluateBuiltinFunction(name: String, args: List<Value>): Value {
 }
 
 /**
- * Compares two values for equality.
- * Numbers are compared numerically, strings are compared lexicographically.
+ * Сравнивает два значения на равенство.
+ * Числа сравниваются численно, строки — лексикографически.
  */
 private fun valuesEqual(l: Value, r: Value): Boolean {
     return when {
@@ -403,8 +403,8 @@ private fun valuesEqual(l: Value, r: Value): Boolean {
 }
 
 /**
- * Compares two values for ordering.
- * Returns negative if l < r, positive if l > r, zero if equal.
+ * Сравнивает два значения для упорядочивания.
+ * Возвращает отрицательное значение если l < r, положительное если l > r, ноль если равны.
  */
 private fun compareValues(l: Value, r: Value): Int {
     return when {

@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.*
 
 /**
- * Animation configuration parsed from JSON.
+ * Конфигурация анимации, распарсенная из JSON.
  */
 data class AnimationConfig(
     val duration: Int = 300,
@@ -32,12 +32,12 @@ enum class EasingType {
         EASE_IN -> FastOutSlowInEasing
         EASE_OUT -> LinearOutSlowInEasing
         EASE_IN_OUT -> FastOutSlowInEasing
-        SPRING -> FastOutSlowInEasing // Spring handled separately
+        SPRING -> FastOutSlowInEasing // Spring обрабатывается отдельно
     }
 }
 
 /**
- * Visibility animation configuration.
+ * Конфигурация анимации видимости.
  */
 data class VisibilityAnimationConfig(
     val enter: EnterTransitionType = EnterTransitionType.FADE_IN,
@@ -64,14 +64,14 @@ enum class ExitTransitionType {
 }
 
 /**
- * Parses animation configuration from JSON.
+ * Парсит конфигурацию анимации из JSON.
  */
 fun parseAnimationConfig(json: JsonElement?): AnimationConfig? {
     if (json == null) return null
     
     return when (json) {
         is JsonPrimitive -> {
-            // Simple duration: "animations": { "color": 300 }
+            // Простая длительность: "animations": { "color": 300 }
             AnimationConfig(duration = json.intOrNull ?: 300)
         }
         is JsonObject -> {
@@ -90,7 +90,7 @@ fun parseAnimationConfig(json: JsonElement?): AnimationConfig? {
 }
 
 /**
- * Parses visibility animation configuration from JSON.
+ * Парсит конфигурацию анимации видимости из JSON.
  */
 fun parseVisibilityAnimationConfig(json: JsonElement?): VisibilityAnimationConfig? {
     if (json == null) return null
@@ -123,7 +123,7 @@ fun parseVisibilityAnimationConfig(json: JsonElement?): VisibilityAnimationConfi
 }
 
 /**
- * Creates enter transition from config.
+ * Создаёт enter-переход из конфигурации.
  */
 fun VisibilityAnimationConfig.toEnterTransition(): EnterTransition {
     val spec = tween<Float>(durationMillis = duration)
@@ -141,7 +141,7 @@ fun VisibilityAnimationConfig.toEnterTransition(): EnterTransition {
 }
 
 /**
- * Creates exit transition from config.
+ * Создаёт exit-переход из конфигурации.
  */
 fun VisibilityAnimationConfig.toExitTransition(): ExitTransition {
     val spec = tween<Float>(durationMillis = duration)
@@ -159,7 +159,7 @@ fun VisibilityAnimationConfig.toExitTransition(): ExitTransition {
 }
 
 /**
- * Animates a Color value.
+ * Анимирует значение Color.
  */
 @Composable
 fun animateColorValue(
@@ -187,7 +187,7 @@ fun animateColorValue(
 }
 
 /**
- * Animates a Dp value.
+ * Анимирует значение Dp.
  */
 @Composable
 fun animateDpValue(
@@ -215,7 +215,7 @@ fun animateDpValue(
 }
 
 /**
- * Animates a Float value.
+ * Анимирует значение Float.
  */
 @Composable
 fun animateFloatValue(
@@ -243,7 +243,7 @@ fun animateFloatValue(
 }
 
 /**
- * Animates an Int value.
+ * Анимирует значение Int.
  */
 @Composable
 fun animateIntValue(
