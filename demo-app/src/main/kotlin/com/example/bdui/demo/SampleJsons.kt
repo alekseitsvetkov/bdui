@@ -1058,6 +1058,119 @@ object SampleJsons {
                 }
               }
             ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "padding": 16,
+              "spacing": 12,
+              "backgroundColor": "#E8EAF6"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Цикличные анимации",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 16,
+                  "horizontalArrangement": "spaceEvenly"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "fillMaxWidth": false,
+                      "spacing": 4,
+                      "horizontalAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "animated_box",
+                        "props": {
+                          "width": 180,
+                          "height": 60,
+                          "backgroundColor": "#E91E63",
+                          "contentAlignment": "center"
+                        },
+                        "animations": {
+                          "alpha": {
+                            "infinite": {
+                              "from": 0.3,
+                              "to": 1.0,
+                              "duration": 800,
+                              "repeatMode": "REVERSE"
+                            }
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "Пульс",
+                              "textSize": 24,
+                              "textColor": "#FFFFFF"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "fillMaxWidth": false,
+                      "spacing": 4,
+                      "horizontalAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "box",
+                        "props": {
+                          "width": 180,
+                          "height": 60,
+                          "contentAlignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "animated_box",
+                            "props": {
+                              "backgroundColor": "#2196F3",
+                              "contentAlignment": "center"
+                            },
+                            "animations": {
+                              "width": {
+                                "infinite": {
+                                  "from": 90,
+                                  "to": 180,
+                                  "duration": 1000,
+                                  "repeatMode": "REVERSE",
+                                  "easing": "EASE_IN_OUT"
+                                }
+                              },
+                              "height": {
+                                "infinite": {
+                                  "from": 60,
+                                  "to": 60,
+                                  "duration": 1000,
+                                  "repeatMode": "REVERSE",
+                                  "easing": "EASE_IN_OUT"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -1938,6 +2051,238 @@ object SampleJsons {
                         }
                       }
                     ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+    """.trimIndent()
+    
+    /**
+     * Демо реактивных списков — добавление/удаление элементов.
+     */
+    val REACTIVE_LISTS = """
+    {
+      "variables": {
+        "tasks": [
+          {"id": 1, "title": "Купить продукты", "done": false},
+          {"id": 2, "title": "Позвонить", "done": true},
+          {"id": 3, "title": "Написать код", "done": false}
+        ],
+        "nextId": 4,
+        "colors": ["#E91E63", "#2196F3", "#4CAF50"]
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 16,
+          "spacing": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "Реактивные списки",
+              "textSize": 24,
+              "fontWeight": "bold"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "padding": 12,
+              "backgroundColor": "#F5F5F5"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Список задач",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "@{ \"Всего: \" + len(tasks) + \" задач\" }",
+                  "textSize": 12,
+                  "textColor": "#666666"
+                }
+              },
+              {
+                "type": "lazy_column",
+                "props": {
+                  "items": "@{ tasks }",
+                  "spacing": 8,
+                  "maxHeight": 200
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "padding": 12,
+                      "backgroundColor": "@{ item.done ? \"#E8F5E9\" : \"#FFFFFF\" }",
+                      "verticalAlignment": "center",
+                      "horizontalArrangement": "spaceBetween"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "fillMaxWidth": false,
+                          "spacing": 2
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "@{ item.title }",
+                              "textSize": 14,
+                              "fontWeight": "@{ item.done ? \"normal\" : \"medium\" }",
+                              "textColor": "@{ item.done ? \"#888888\" : \"#000000\" }"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "@{ item.done ? \"✓ Выполнено\" : \"В процессе\" }",
+                              "textSize": 11,
+                              "textColor": "@{ item.done ? \"#4CAF50\" : \"#FF9800\" }"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "text": "✕",
+                          "removeFromList": "tasks",
+                          "removeIndex": "@{ index }",
+                          "backgroundColor": "#F44336"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "+ Задача",
+                      "addToList": "tasks",
+                      "addToListItem": {
+                        "id": "@{ nextId }",
+                        "title": "@{ \"Задача #\" + nextId }",
+                        "done": false
+                      },
+                      "setVariable": "nextId",
+                      "setVariableValue": "@{ nextId + 1 }",
+                      "backgroundColor": "#4CAF50"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "Удалить последнюю",
+                      "removeLastFromList": "tasks",
+                      "backgroundColor": "#FF9800"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "Очистить",
+                      "clearList": "tasks",
+                      "backgroundColor": "#F44336"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "padding": 12,
+              "backgroundColor": "#E3F2FD"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Динамические цвета",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "lazy_row",
+                "props": {
+                  "items": "@{ colors }",
+                  "spacing": 8,
+                  "padding": 4
+                },
+                "children": [
+                  {
+                    "type": "box",
+                    "props": {
+                      "backgroundColor": "@{ item }",
+                      "padding": 16
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ index + 1 }",
+                          "textColor": "#FFFFFF",
+                          "fontWeight": "bold"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "+ Красный",
+                      "addToList": "colors",
+                      "addToListItem": "#F44336"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "+ Синий",
+                      "addToList": "colors",
+                      "addToListItem": "#2196F3"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "−",
+                      "removeLastFromList": "colors",
+                      "backgroundColor": "#9E9E9E"
+                    }
                   }
                 ]
               }

@@ -270,3 +270,146 @@ fun animateIntValue(
     }
 }
 
+// ============================================================================
+// Цикличные (бесконечные) анимации
+// ============================================================================
+
+/**
+ * Конфигурация бесконечной анимации.
+ */
+data class InfiniteAnimationConfig(
+    val from: Float,
+    val to: Float,
+    val duration: Int = 1000,
+    val repeatMode: InfiniteRepeatMode = InfiniteRepeatMode.REVERSE,
+    val easing: EasingType = EasingType.EASE_IN_OUT
+)
+
+enum class InfiniteRepeatMode {
+    RESTART,  // Начинает сначала
+    REVERSE   // Проигрывает в обратном направлении
+}
+
+/**
+ * Парсит конфигурацию бесконечной анимации из JSON.
+ * 
+ * Пример JSON:
+ * ```json
+ * {
+ *   "infinite": {
+ *     "from": 0.5,
+ *     "to": 1.0,
+ *     "duration": 1000,
+ *     "repeatMode": "REVERSE",
+ *     "easing": "EASE_IN_OUT"
+ *   }
+ * }
+ * ```
+ */
+fun parseInfiniteAnimationConfig(json: JsonElement?): InfiniteAnimationConfig? {
+    if (json == null) return null
+    if (json !is JsonObject) return null
+    
+    val infiniteJson = json["infinite"] ?: return null
+    if (infiniteJson !is JsonObject) return null
+    
+    val from = infiniteJson["from"]?.jsonPrimitive?.floatOrNull ?: 0f
+    val to = infiniteJson["to"]?.jsonPrimitive?.floatOrNull ?: 1f
+    val duration = infiniteJson["duration"]?.jsonPrimitive?.intOrNull ?: 1000
+    val repeatModeStr = infiniteJson["repeatMode"]?.jsonPrimitive?.content?.uppercase() ?: "REVERSE"
+    val easingStr = infiniteJson["easing"]?.jsonPrimitive?.content?.uppercase() ?: "EASE_IN_OUT"
+    
+    val repeatMode = try {
+        InfiniteRepeatMode.valueOf(repeatModeStr)
+    } catch (e: Exception) {
+        InfiniteRepeatMode.REVERSE
+    }
+    
+    val easing = try {
+        EasingType.valueOf(easingStr.replace("-", "_").replace(" ", "_"))
+    } catch (e: Exception) {
+        EasingType.EASE_IN_OUT
+    }
+    
+    return InfiniteAnimationConfig(from, to, duration, repeatMode, easing)
+}
+
+/**
+ * Создаёт бесконечную анимацию Float.
+ */
+@Composable
+fun infiniteFloatAnimation(config: InfiniteAnimationConfig): State<Float> {
+    val infiniteTransition = rememberInfiniteTransition(label = "infiniteFloat")
+    
+    return infiniteTransition.animateFloat(
+        initialValue = config.from,
+        targetValue = config.to,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = config.duration,
+                easing = config.easing.toEasing()
+            ),
+            repeatMode = when (config.repeatMode) {
+                InfiniteRepeatMode.RESTART -> RepeatMode.Restart
+                InfiniteRepeatMode.REVERSE -> RepeatMode.Reverse
+            }
+        ),
+        label = "infiniteFloatValue"
+    )
+}
+
+/**
+ * Создаёт бесконечную анимацию цвета.
+ */
+@Composable
+fun infiniteColorAnimation(
+    fromColor: Color,
+    toColor: Color,
+    duration: Int = 1000,
+    repeatMode: InfiniteRepeatMode = InfiniteRepeatMode.REVERSE,
+    easing: EasingType = EasingType.EASE_IN_OUT
+): State<Color> {
+    val infiniteTransition = rememberInfiniteTransition(label = "infiniteColor")
+    
+    return infiniteTransition.animateColor(
+        initialValue = fromColor,
+        targetValue = toColor,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = duration,
+                easing = easing.toEasing()
+            ),
+            repeatMode = when (repeatMode) {
+                InfiniteRepeatMode.RESTART -> RepeatMode.Restart
+                InfiniteRepeatMode.REVERSE -> RepeatMode.Reverse
+            }
+        ),
+        label = "infiniteColorValue"
+    )
+}
+
+/**
+ * Создаёт бесконечную анимацию Dp.
+ */
+@Composable
+fun infiniteDpAnimation(config: InfiniteAnimationConfig): State<Dp> {
+    val infiniteTransition = rememberInfiniteTransition(label = "infiniteDp")
+    
+    return infiniteTransition.animateValue(
+        initialValue = config.from.dp,
+        targetValue = config.to.dp,
+        typeConverter = Dp.VectorConverter,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = config.duration,
+                easing = config.easing.toEasing()
+            ),
+            repeatMode = when (config.repeatMode) {
+                InfiniteRepeatMode.RESTART -> RepeatMode.Restart
+                InfiniteRepeatMode.REVERSE -> RepeatMode.Reverse
+            }
+        ),
+        label = "infiniteDpValue"
+    )
+}
+

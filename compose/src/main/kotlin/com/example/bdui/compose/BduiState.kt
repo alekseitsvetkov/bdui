@@ -81,6 +81,87 @@ class BduiState(
         val current = (_variables[name] as? Value.Num)?.v ?: 0.0
         _variables[name] = Value.Num(current + delta)
     }
+    
+    // ========================================================================
+    // Операции со списками
+    // ========================================================================
+    
+    /**
+     * Добавить элемент в конец списка.
+     */
+    fun addToList(listName: String, item: Value) {
+        val current = _variables[listName]
+        if (current is Value.Arr) {
+            _variables[listName] = Value.Arr(current.items + item)
+        } else {
+            // Создаём новый список с одним элементом
+            _variables[listName] = Value.Arr(listOf(item))
+        }
+    }
+    
+    /**
+     * Удалить элемент из списка по индексу.
+     */
+    fun removeFromList(listName: String, index: Int) {
+        val current = _variables[listName]
+        if (current is Value.Arr && index >= 0 && index < current.items.size) {
+            _variables[listName] = Value.Arr(current.items.toMutableList().apply { removeAt(index) })
+        }
+    }
+    
+    /**
+     * Удалить последний элемент из списка.
+     */
+    fun removeLastFromList(listName: String) {
+        val current = _variables[listName]
+        if (current is Value.Arr && current.items.isNotEmpty()) {
+            _variables[listName] = Value.Arr(current.items.dropLast(1))
+        }
+    }
+    
+    /**
+     * Обновить элемент в списке по индексу.
+     */
+    fun updateListItem(listName: String, index: Int, newItem: Value) {
+        val current = _variables[listName]
+        if (current is Value.Arr && index >= 0 && index < current.items.size) {
+            val newList = current.items.toMutableList()
+            newList[index] = newItem
+            _variables[listName] = Value.Arr(newList)
+        }
+    }
+    
+    /**
+     * Обновить поле объекта в списке.
+     */
+    fun updateListItemField(listName: String, index: Int, fieldName: String, fieldValue: Value) {
+        val current = _variables[listName]
+        if (current is Value.Arr && index >= 0 && index < current.items.size) {
+            val item = current.items[index]
+            if (item is Value.Obj) {
+                val newFields = item.fields.toMutableMap()
+                newFields[fieldName] = fieldValue
+                val newList = current.items.toMutableList()
+                newList[index] = Value.Obj(newFields)
+                _variables[listName] = Value.Arr(newList)
+            }
+        }
+    }
+    
+    /**
+     * Очистить список.
+     */
+    fun clearList(listName: String) {
+        _variables[listName] = Value.Arr(emptyList())
+    }
+    
+    /**
+     * Получить размер списка.
+     */
+    fun getListSize(listName: String): Int {
+        val current = _variables[listName]
+        return if (current is Value.Arr) current.items.size else 0
+    }
 }
 
 /**

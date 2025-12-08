@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
 fun MainScreen() {
     val context = LocalContext.current
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Основное", "Выражения", "Условия", "Интерактивность", "Область видимости", "Анимации", "Функции", "Списки", "Изображения")
+    val tabs = listOf("Основное", "Выражения", "Условия", "Реактивность", "Области", "Анимации", "Функции", "Списки", "Реакт.списки", "Картинки")
     
     Scaffold(
     ) { padding ->
@@ -70,6 +70,7 @@ fun MainScreen() {
                     5 -> SampleJsons.ANIMATED
                     6 -> SampleJsons.FUNCTIONS
                     7 -> SampleJsons.LISTS
+                    8 -> SampleJsons.REACTIVE_LISTS
                     else -> SampleJsons.IMAGES
                 }
                 
@@ -124,6 +125,21 @@ fun MainScreen() {
                                     "Custom action: ${action.type}",
                                     Toast.LENGTH_SHORT
                                 ).show()
+                            }
+                            is BduiAction.AddToList -> {
+                                // Handled automatically
+                            }
+                            is BduiAction.RemoveFromList -> {
+                                // Handled automatically
+                            }
+                            is BduiAction.RemoveLastFromList -> {
+                                // Handled automatically
+                            }
+                            is BduiAction.ClearList -> {
+                                // Handled automatically  
+                            }
+                            is BduiAction.UpdateListItemField -> {
+                                // Handled automatically
                             }
                         }
                     }

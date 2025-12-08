@@ -39,4 +39,44 @@ sealed class BduiAction {
      * Действие для переключения булевой переменной.
      */
     data class ToggleVariable(val name: String) : BduiAction()
+    
+    // ========================================================================
+    // Действия со списками
+    // ========================================================================
+    
+    /**
+     * Добавить элемент в список.
+     * @param listName Имя переменной-списка
+     * @param item Элемент для добавления (Value или Map для объекта)
+     */
+    data class AddToList(val listName: String, val item: Any?) : BduiAction()
+    
+    /**
+     * Удалить элемент из списка по индексу.
+     */
+    data class RemoveFromList(val listName: String, val index: Int) : BduiAction()
+    
+    /**
+     * Удалить последний элемент из списка.
+     */
+    data class RemoveLastFromList(val listName: String) : BduiAction()
+    
+    /**
+     * Очистить список.
+     */
+    data class ClearList(val listName: String) : BduiAction()
+    
+    /**
+     * Обновить поле элемента в списке.
+     * @param listName Имя списка
+     * @param index Индекс элемента
+     * @param fieldName Имя поля для обновления
+     * @param fieldValue Новое значение
+     */
+    data class UpdateListItemField(
+        val listName: String,
+        val index: Int,
+        val fieldName: String,
+        val fieldValue: Any?
+    ) : BduiAction()
 }

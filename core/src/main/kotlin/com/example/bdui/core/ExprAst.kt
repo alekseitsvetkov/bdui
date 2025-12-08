@@ -184,7 +184,14 @@ private fun evaluateBuiltinFunction(name: String, args: List<Value>): Value {
         // Строковые функции
         "len", "length" -> {
             require(args.size == 1) { "len() requires 1 argument" }
-            Value.Num(args[0].asString().length.toDouble())
+            val arg = args[0]
+            val length = when (arg) {
+                is Value.Arr -> arg.items.size
+                is Value.Str -> arg.v.length
+                is Value.Obj -> arg.fields.size
+                else -> arg.asString().length
+            }
+            Value.Num(length.toDouble())
         }
         "upper", "toupper", "uppercase" -> {
             require(args.size == 1) { "upper() requires 1 argument" }

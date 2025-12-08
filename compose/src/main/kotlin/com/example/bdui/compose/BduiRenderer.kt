@@ -60,6 +60,24 @@ fun Bdui(
                 is BduiAction.ToggleVariable -> {
                     state.toggleBoolean(action.name)
                 }
+                // Действия со списками
+                is BduiAction.AddToList -> {
+                    val item = convertToValue(action.item)
+                    state.addToList(action.listName, item)
+                }
+                is BduiAction.RemoveFromList -> {
+                    state.removeFromList(action.listName, action.index)
+                }
+                is BduiAction.RemoveLastFromList -> {
+                    state.removeLastFromList(action.listName)
+                }
+                is BduiAction.ClearList -> {
+                    state.clearList(action.listName)
+                }
+                is BduiAction.UpdateListItemField -> {
+                    val fieldValue = convertToValue(action.fieldValue)
+                    state.updateListItemField(action.listName, action.index, action.fieldName, fieldValue)
+                }
                 else -> {}
             }
             // Всегда передаём в пользовательский callback
@@ -438,12 +456,32 @@ private fun RenderAnimatedBox(node: Node, ctx: RenderContext) {
     val visibilityAnimConfig = parseVisibilityAnimationConfig(node.animations["visible"])
     val alphaAnimConfig = parseAnimationConfig(node.animations["alpha"])
     
-    // Применяем анимации
+    // Проверяем бесконечные анимации
+    val alphaInfiniteConfig = parseInfiniteAnimationConfig(node.animations["alpha"])
+    val widthInfiniteConfig = parseInfiniteAnimationConfig(node.animations["width"])
+    val heightInfiniteConfig = parseInfiniteAnimationConfig(node.animations["height"])
+    
+    // Применяем анимации (бесконечные имеют приоритет)
     val animatedPadding = animateDpValue(rawPadding.dp, paddingAnimConfig).value
-    val animatedWidth = rawWidth?.let { animateDpValue(it.dp, widthAnimConfig).value }
-    val animatedHeight = rawHeight?.let { animateDpValue(it.dp, heightAnimConfig).value }
+    
+    val animatedWidth = when {
+        widthInfiniteConfig != null -> infiniteDpAnimation(widthInfiniteConfig).value
+        rawWidth != null -> animateDpValue(rawWidth.dp, widthAnimConfig).value
+        else -> null
+    }
+    
+    val animatedHeight = when {
+        heightInfiniteConfig != null -> infiniteDpAnimation(heightInfiniteConfig).value
+        rawHeight != null -> animateDpValue(rawHeight.dp, heightAnimConfig).value
+        else -> null
+    }
+    
     val animatedColor = rawColor?.let { animateColorValue(it, colorAnimConfig).value }
-    val animatedAlpha = animateFloatValue(rawAlpha, alphaAnimConfig).value
+    
+    val animatedAlpha = when {
+        alphaInfiniteConfig != null -> infiniteFloatAnimation(alphaInfiniteConfig).value
+        else -> animateFloatValue(rawAlpha, alphaAnimConfig).value
+    }
     
     val contentAlignment = when (node.props["contentAlignment"]?.jsonPrimitive?.content) {
         "center" -> Alignment.Center
@@ -747,6 +785,14 @@ private fun RenderButton(node: Node, ctx: RenderContext) {
     val toggleVar = node.props["toggleVariable"]?.jsonPrimitive?.content
     val setVar = node.props["setVariable"]?.jsonPrimitive?.content
     val setVarValue = node.props["setVariableValue"]
+    
+    // Действия со списками
+    val addToList = node.props["addToList"]?.jsonPrimitive?.content
+    val addToListItem = node.props["addToListItem"]
+    val removeFromList = node.props["removeFromList"]?.jsonPrimitive?.content
+    val removeIndexJson = node.props["removeIndex"]
+    val removeLastFromList = node.props["removeLastFromList"]?.jsonPrimitive?.content
+    val clearList = node.props["clearList"]?.jsonPrimitive?.content
 
     Button(
         onClick = { 
@@ -755,7 +801,7 @@ private fun RenderButton(node: Node, ctx: RenderContext) {
                 ctx.onAction(BduiAction.ToggleVariable(it))
             }
             setVar?.let { varName ->
-                val value = setVarValue?.let { jsonElementToValue(it) }
+                val value = setVarValue?.let { evaluateJsonElement(it, ctx) }
                 when (value) {
                     is Value.Bool -> ctx.onAction(BduiAction.SetVariable(varName, value.v))
                     is Value.Num -> ctx.onAction(BduiAction.SetVariable(varName, value.v))
@@ -763,6 +809,25 @@ private fun RenderButton(node: Node, ctx: RenderContext) {
                     else -> {}
                 }
             }
+            
+            // Обрабатываем действия со списками
+            addToList?.let { listName ->
+                val item = addToListItem?.let { evaluateJsonElement(it, ctx) } ?: Value.Null
+                ctx.onAction(BduiAction.AddToList(listName, item))
+            }
+            removeFromList?.let { listName ->
+                // Индекс может быть выражением
+                val indexDv = removeIndexJson?.toDynamicInt()
+                val index = indexDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber().toInt() } ?: 0
+                ctx.onAction(BduiAction.RemoveFromList(listName, index))
+            }
+            removeLastFromList?.let { listName ->
+                ctx.onAction(BduiAction.RemoveLastFromList(listName))
+            }
+            clearList?.let { listName ->
+                ctx.onAction(BduiAction.ClearList(listName))
+            }
+            
             // Всегда вызываем действие клика
             ctx.onAction(BduiAction.Click(node.id, actionId))
         },
@@ -780,6 +845,60 @@ private fun RenderButton(node: Node, ctx: RenderContext) {
 // ============================================================================
 // Утилиты
 // ============================================================================
+
+/**
+ * Вычисляет JsonElement, рекурсивно обрабатывая выражения.
+ */
+private fun evaluateJsonElement(element: JsonElement, ctx: RenderContext): Value {
+    return when (element) {
+        is JsonPrimitive -> {
+            if (element.isString) {
+                val content = element.content
+                if (content.startsWith("@{") && content.endsWith("}")) {
+                    // Это выражение — вычисляем
+                    val expr = content.removePrefix("@{").removeSuffix("}").trim()
+                    ctx.engine.evaluate(expr, ctx.evalContext)
+                } else {
+                    Value.Str(content)
+                }
+            } else {
+                jsonElementToValue(element)
+            }
+        }
+        is JsonObject -> {
+            // Рекурсивно вычисляем каждое поле
+            val fields = element.entries.associate { (key, value) ->
+                key to evaluateJsonElement(value, ctx)
+            }
+            Value.Obj(fields)
+        }
+        is JsonArray -> {
+            Value.Arr(element.map { evaluateJsonElement(it, ctx) })
+        }
+        else -> Value.Null
+    }
+}
+
+/**
+ * Конвертирует произвольное значение в Value.
+ */
+private fun convertToValue(value: Any?): Value {
+    return when (value) {
+        null -> Value.Null
+        is Value -> value
+        is Boolean -> Value.Bool(value)
+        is Number -> Value.Num(value.toDouble())
+        is String -> Value.Str(value)
+        is Map<*, *> -> {
+            @Suppress("UNCHECKED_CAST")
+            val map = value as Map<String, Any?>
+            Value.Obj(map.mapValues { convertToValue(it.value) })
+        }
+        is List<*> -> Value.Arr(value.map { convertToValue(it) })
+        is JsonElement -> jsonElementToValue(value)
+        else -> Value.Str(value.toString())
+    }
+}
 
 /**
  * Парсит строку цвета в hex-формате (#RRGGBB или #AARRGGBB).
