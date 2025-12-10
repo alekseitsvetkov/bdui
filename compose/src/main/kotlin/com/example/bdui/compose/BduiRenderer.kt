@@ -29,12 +29,14 @@ import kotlinx.serialization.json.*
  * Главная точка входа для рендеринга документа BDUI с реактивным состоянием.
  * 
  * @param state Реактивный держатель состояния для документа
+ * @param componentRegistry Опциональный реестр кастомных компонентов
  * @param onAction Callback для обработки действий пользователя
  */
 @Composable
 fun Bdui(
     state: BduiState,
     modifier: Modifier = Modifier,
+    componentRegistry: BduiComponentRegistry? = null,
     onAction: (BduiAction) -> Unit = {}
 ) {
     val engine = remember { ExpressionEngine() }
@@ -46,6 +48,8 @@ fun Bdui(
         evalContext = evalContext,
         engine = engine,
         state = state,
+        componentRegistry = componentRegistry,
+        templates = state.document.templates,
         onAction = { action ->
             // Обрабатываем встроенные действия
             when (action) {
@@ -98,10 +102,11 @@ fun Bdui(
 fun Bdui(
     document: BduiDocument,
     modifier: Modifier = Modifier,
+    componentRegistry: BduiComponentRegistry? = null,
     onAction: (BduiAction) -> Unit = {}
 ) {
     val state = rememberBduiState(document)
-    Bdui(state = state, modifier = modifier, onAction = onAction)
+    Bdui(state = state, modifier = modifier, componentRegistry = componentRegistry, onAction = onAction)
 }
 
 /**
@@ -125,6 +130,10 @@ private fun RenderContext.withScopedVariables(node: Node): RenderContext {
 /**
  * Рендерит отдельный узел на основе его типа.
  * Если у узла есть локальные переменные, они доступны этому узлу и его потомкам.
+ * 
+ * Порядок разрешения типа:
+ * 1. Встроенные компоненты (column, row, box, text, button, и т.д.)
+ * 2. Кастомные компоненты из реестра
  */
 @Composable
 fun RenderNode(node: Node, ctx: RenderContext) {
@@ -132,6 +141,7 @@ fun RenderNode(node: Node, ctx: RenderContext) {
     val scopedCtx = ctx.withScopedVariables(node)
     
     when (node.type) {
+        // Встроенные компоненты
         "column" -> RenderColumn(node, scopedCtx)
         "row" -> RenderRow(node, scopedCtx)
         "box" -> RenderBox(node, scopedCtx)
@@ -142,10 +152,73 @@ fun RenderNode(node: Node, ctx: RenderContext) {
         "animated_box" -> RenderAnimatedBox(node, scopedCtx)
         "lazy_column" -> RenderLazyColumn(node, scopedCtx)
         "lazy_row" -> RenderLazyRow(node, scopedCtx)
+        "template" -> RenderTemplate(node, scopedCtx)
         else -> {
-            // Неизвестный тип - ничего не рендерим, но можно логировать предупреждение
+            // Проверяем реестр кастомных компонентов
+            val customComponent = scopedCtx.componentRegistry?.get(node.type)
+            if (customComponent != null) {
+                customComponent.Render(node, scopedCtx)
+            }
+            // Если компонент не найден — ничего не рендерим
         }
     }
+}
+
+// ============================================================================
+// Шаблоны
+// ============================================================================
+
+/**
+ * Рендерит шаблон из документа.
+ * 
+ * Шаблоны позволяют переиспользовать блоки JSON без дублирования.
+ * Все props узла template передаются как локальные переменные в шаблон.
+ * 
+ * Пример JSON:
+ * ```json
+ * {
+ *   "templates": {
+ *     "UserCard": {
+ *       "type": "row",
+ *       "props": { "padding": 8 },
+ *       "children": [
+ *         { "type": "text", "props": { "text": "@{ name }" } }
+ *       ]
+ *     }
+ *   },
+ *   "root": {
+ *     "type": "column",
+ *     "children": [
+ *       { "type": "template", "props": { "ref": "UserCard", "name": "Иван" } },
+ *       { "type": "template", "props": { "ref": "UserCard", "name": "Мария" } }
+ *     ]
+ *   }
+ * }
+ * ```
+ */
+@Composable
+private fun RenderTemplate(node: Node, ctx: RenderContext) {
+    // Получаем имя шаблона
+    val templateRef = node.props["ref"]?.jsonPrimitive?.content ?: return
+    
+    // Находим шаблон в реестре
+    val template = ctx.templates[templateRef] ?: return
+    
+    // Все остальные props (кроме "ref") становятся локальными переменными шаблона
+    val templateVars = node.props
+        .filterKeys { it != "ref" }
+        .mapValues { (_, v) -> 
+            // Вычисляем выражения в props перед передачей в шаблон
+            evaluateJsonElement(v, ctx)
+        }
+    
+    // Создаём новый контекст с локальными переменными шаблона
+    val templateCtx = ctx.copy(
+        evalContext = ctx.evalContext.withAdditional(templateVars)
+    )
+    
+    // Рендерим шаблон
+    RenderNode(template, templateCtx)
 }
 
 // ============================================================================
@@ -171,6 +244,9 @@ private fun RenderColumn(node: Node, ctx: RenderContext) {
     
     val fillWidth = node.props["fillMaxWidth"]?.jsonPrimitive?.booleanOrNull ?: true
     
+    // Контекст со scope для дочерних элементов
+    val childCtx = ctx.copy(layoutScope = LayoutScope.COLUMN)
+    
     Column(
         modifier = Modifier
             .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
@@ -180,9 +256,51 @@ private fun RenderColumn(node: Node, ctx: RenderContext) {
         horizontalAlignment = horizontalAlignment
     ) {
         node.children.forEach { child ->
-            RenderNode(child, ctx)
+            // Применяем scope-specific модификаторы для Column
+            val childModifier = buildColumnChildModifier(child, childCtx)
+            Box(modifier = childModifier) {
+                RenderNode(child, childCtx)
+            }
         }
     }
+}
+
+/**
+ * Строит модификатор для дочернего элемента внутри Column.
+ * Поддерживает: align (горизонтальное), weight.
+ */
+@Composable
+private fun ColumnScope.buildColumnChildModifier(node: Node, ctx: RenderContext): Modifier {
+    var modifier: Modifier = Modifier
+    var hasWeight = false
+    
+    // weight - пропорциональный размер
+    node.props["weight"]?.let { weightJson ->
+        val weightDv = weightJson.toDynamicDouble()
+        val weight = weightDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber() }?.toFloat()
+        if (weight != null && weight > 0f) {
+            modifier = modifier.weight(weight)
+            hasWeight = true
+        }
+    }
+    
+    // Если есть weight, заполняем всю ширину чтобы контент мог использовать пространство
+    if (hasWeight) {
+        modifier = modifier.fillMaxWidth()
+    }
+    
+    // align - горизонтальное выравнивание внутри Column
+    node.props["align"]?.jsonPrimitive?.content?.let { alignStr ->
+        val alignment = when (alignStr) {
+            "start" -> Alignment.Start
+            "center" -> Alignment.CenterHorizontally
+            "end" -> Alignment.End
+            else -> null
+        }
+        alignment?.let { modifier = modifier.align(it) }
+    }
+    
+    return modifier
 }
 
 @Composable
@@ -212,6 +330,9 @@ private fun RenderRow(node: Node, ctx: RenderContext) {
     
     val fillWidth = node.props["fillMaxWidth"]?.jsonPrimitive?.booleanOrNull ?: true
     
+    // Контекст со scope для дочерних элементов
+    val childCtx = ctx.copy(layoutScope = LayoutScope.ROW)
+    
     Row(
         modifier = Modifier
             .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
@@ -221,9 +342,51 @@ private fun RenderRow(node: Node, ctx: RenderContext) {
         verticalAlignment = verticalAlignment
     ) {
         node.children.forEach { child ->
-            RenderNode(child, ctx)
+            // Применяем scope-specific модификаторы для Row
+            val childModifier = buildRowChildModifier(child, childCtx)
+            Box(modifier = childModifier) {
+                RenderNode(child, childCtx)
+            }
         }
     }
+}
+
+/**
+ * Строит модификатор для дочернего элемента внутри Row.
+ * Поддерживает: align (вертикальное), weight.
+ */
+@Composable
+private fun RowScope.buildRowChildModifier(node: Node, ctx: RenderContext): Modifier {
+    var modifier: Modifier = Modifier
+    var hasWeight = false
+    
+    // weight - пропорциональный размер
+    node.props["weight"]?.let { weightJson ->
+        val weightDv = weightJson.toDynamicDouble()
+        val weight = weightDv?.evaluate(ctx.engine, ctx.evalContext) { v -> v.asNumber() }?.toFloat()
+        if (weight != null && weight > 0f) {
+            modifier = modifier.weight(weight)
+            hasWeight = true
+        }
+    }
+    
+    // Если есть weight, заполняем всю высоту чтобы контент мог использовать пространство
+    if (hasWeight) {
+        modifier = modifier.fillMaxHeight()
+    }
+    
+    // align - вертикальное выравнивание внутри Row
+    node.props["align"]?.jsonPrimitive?.content?.let { alignStr ->
+        val alignment = when (alignStr) {
+            "top" -> Alignment.Top
+            "center" -> Alignment.CenterVertically
+            "bottom" -> Alignment.Bottom
+            else -> null
+        }
+        alignment?.let { modifier = modifier.align(it) }
+    }
+    
+    return modifier
 }
 
 /**
@@ -382,6 +545,14 @@ private fun resolveItemsArray(itemsJson: JsonElement, ctx: RenderContext): List<
 @Composable
 private fun RenderBox(node: Node, ctx: RenderContext) {
     val padding = node.props["padding"]?.jsonPrimitive?.intOrNull ?: 0
+    val widthJson = node.props["width"]
+    val heightJson = node.props["height"]
+    // Автоматически fillMaxWidth если есть weight (значит мы в Row/Column с пропорциональным размером)
+    val hasWeight = node.props["weight"] != null
+    val fillMaxWidth = node.props["fillMaxWidth"]?.jsonPrimitive?.booleanOrNull 
+        ?: (hasWeight && ctx.layoutScope == LayoutScope.ROW)
+    val fillMaxHeight = node.props["fillMaxHeight"]?.jsonPrimitive?.booleanOrNull 
+        ?: (hasWeight && ctx.layoutScope == LayoutScope.COLUMN)
     val backgroundColorJson = node.props["backgroundColor"]
     val contentAlignment = when (node.props["contentAlignment"]?.jsonPrimitive?.content) {
         "center" -> Alignment.Center
@@ -409,16 +580,59 @@ private fun RenderBox(node: Node, ctx: RenderContext) {
         rawColor
     }
     
+    // Размеры
+    val width = widthJson?.jsonPrimitive?.intOrNull
+    val height = heightJson?.jsonPrimitive?.intOrNull
+    
+    // Контекст со scope для дочерних элементов
+    val childCtx = ctx.copy(layoutScope = LayoutScope.BOX)
+    
     Box(
         modifier = Modifier
             .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
+            .then(if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier)
+            .then(if (fillMaxHeight) Modifier.fillMaxHeight() else Modifier)
+            .then(if (width != null) Modifier.width(width.dp) else Modifier)
+            .then(if (height != null) Modifier.height(height.dp) else Modifier)
             .padding(padding.dp),
         contentAlignment = contentAlignment
     ) {
         node.children.forEach { child ->
-            RenderNode(child, ctx)
+            // Применяем scope-specific модификаторы для Box
+            val childModifier = buildBoxChildModifier(child)
+            Box(modifier = childModifier) {
+                RenderNode(child, childCtx)
+            }
         }
     }
+}
+
+/**
+ * Строит модификатор для дочернего элемента внутри Box.
+ * Поддерживает: align (позиционирование в 2D).
+ */
+@Composable
+private fun BoxScope.buildBoxChildModifier(node: Node): Modifier {
+    var modifier: Modifier = Modifier
+    
+    // align - позиционирование внутри Box
+    node.props["align"]?.jsonPrimitive?.content?.let { alignStr ->
+        val alignment = when (alignStr) {
+            "center" -> Alignment.Center
+            "topStart" -> Alignment.TopStart
+            "topCenter" -> Alignment.TopCenter
+            "topEnd" -> Alignment.TopEnd
+            "centerStart" -> Alignment.CenterStart
+            "centerEnd" -> Alignment.CenterEnd
+            "bottomStart" -> Alignment.BottomStart
+            "bottomCenter" -> Alignment.BottomCenter
+            "bottomEnd" -> Alignment.BottomEnd
+            else -> null
+        }
+        alignment?.let { modifier = modifier.align(it) }
+    }
+    
+    return modifier
 }
 
 /**

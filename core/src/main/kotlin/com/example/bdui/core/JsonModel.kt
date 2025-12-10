@@ -7,11 +7,13 @@ import kotlinx.serialization.json.*
  * Корневой документ для экрана/виджета BDUI.
  * 
  * @param variables Глобальные переменные, доступные всем выражениям
+ * @param templates Переиспользуемые шаблоны компонентов
  * @param root Корневой UI-узел
  */
 @Serializable
 data class BduiDocument(
     val variables: Map<String, JsonElement> = emptyMap(),
+    val templates: Map<String, Node> = emptyMap(),
     val root: Node
 )
 

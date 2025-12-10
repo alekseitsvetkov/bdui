@@ -2292,4 +2292,963 @@ object SampleJsons {
       }
     }
     """.trimIndent()
+    
+    /**
+     * Демо кастомных компонентов — расширение без модификации библиотеки.
+     */
+    val CUSTOM_COMPONENTS = """
+    {
+      "variables": {
+        "userName": "Иван Петров",
+        "userRating": 4,
+        "productRating": 3,
+        "notificationCount": 5
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 16,
+          "spacing": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "Кастомные компоненты",
+              "textSize": 24,
+              "fontWeight": "bold"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "Компоненты зарегистрированы в приложении, не в библиотеке BDUI",
+              "textSize": 12,
+              "textColor": "#666666"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 12,
+              "padding": 16,
+              "backgroundColor": "#F5F5F5"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Аватар (avatar)",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "verticalAlignment": "center"
+                },
+                "children": [
+                  {
+                    "type": "avatar",
+                    "props": {
+                      "name": "@{ userName }",
+                      "size": 56,
+                      "backgroundColor": "#6200EE"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "fillMaxWidth": false,
+                      "spacing": 2
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ userName }",
+                          "textSize": 16,
+                          "fontWeight": "medium"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "Пользователь",
+                          "textSize": 12,
+                          "textColor": "#888888"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "avatar",
+                    "props": {
+                      "name": "Анна Смирнова",
+                      "size": 40,
+                      "backgroundColor": "#E91E63"
+                    }
+                  },
+                  {
+                    "type": "avatar",
+                    "props": {
+                      "name": "Пётр",
+                      "size": 40,
+                      "backgroundColor": "#4CAF50"
+                    }
+                  },
+                  {
+                    "type": "avatar",
+                    "props": {
+                      "name": "М К",
+                      "size": 40,
+                      "backgroundColor": "#FF9800"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "#DDDDDD",
+              "thickness": 1
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 12,
+              "padding": 16,
+              "backgroundColor": "#FFF8E1"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Рейтинг (rating_stars)",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 8,
+                  "verticalAlignment": "center"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "Рейтинг пользователя:"
+                    }
+                  },
+                  {
+                    "type": "rating_stars",
+                    "props": {
+                      "rating": "@{ userRating }",
+                      "maxStars": 5,
+                      "color": "#FFD700"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 8,
+                  "verticalAlignment": "center"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "Рейтинг товара:"
+                    }
+                  },
+                  {
+                    "type": "rating_stars",
+                    "props": {
+                      "rating": "@{ productRating }",
+                      "maxStars": 5,
+                      "color": "#FF5722"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "+",
+                      "setVariable": "userRating",
+                      "setVariableValue": "@{ min(userRating + 1, 5) }",
+                      "backgroundColor": "#4CAF50"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "−",
+                      "setVariable": "userRating",
+                      "setVariableValue": "@{ max(userRating - 1, 0) }",
+                      "backgroundColor": "#F44336"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "#DDDDDD"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 12,
+              "padding": 16,
+              "backgroundColor": "#E8F5E9"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Бейдж (badge)",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "badge",
+                    "props": {
+                      "text": "Новинка",
+                      "color": "#E91E63"
+                    }
+                  },
+                  {
+                    "type": "badge",
+                    "props": {
+                      "text": "Хит продаж",
+                      "color": "#FF9800"
+                    }
+                  },
+                  {
+                    "type": "badge",
+                    "props": {
+                      "text": "@{ notificationCount }",
+                      "color": "#F44336"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "badge",
+                    "props": {
+                      "text": "Premium",
+                      "color": "#9C27B0",
+                      "textColor": "#FFFFFF"
+                    }
+                  },
+                  {
+                    "type": "badge",
+                    "props": {
+                      "text": "Скидка 20%",
+                      "color": "#4CAF50",
+                      "textColor": "#FFFFFF"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+    """.trimIndent()
+    
+    /**
+     * Демо шаблонов — переиспользование блоков JSON без дублирования.
+     */
+    val TEMPLATES = """
+    {
+      "variables": {
+        "users": [
+          {"name": "Иван Петров", "role": "Разработчик", "level": 3},
+          {"name": "Анна Смирнова", "role": "Дизайнер", "level": 5},
+          {"name": "Пётр Сидоров", "role": "Менеджер", "level": 2}
+        ],
+        "products": [
+          {"title": "Смартфон", "price": 29990, "discount": 15},
+          {"title": "Наушники", "price": 4990, "discount": 0},
+          {"title": "Ноутбук", "price": 79990, "discount": 10}
+        ]
+      },
+      "templates": {
+        "UserCard": {
+          "type": "row",
+          "props": {
+            "padding": 12,
+            "spacing": 12,
+            "backgroundColor": "#F5F5F5",
+            "verticalAlignment": "center"
+          },
+          "children": [
+            {
+              "type": "box",
+              "props": {
+                "width": 48,
+                "height": 48,
+                "backgroundColor": "@{ color }",
+                "contentAlignment": "center"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "@{ substring(name, 0, 1) }",
+                    "textColor": "#FFFFFF",
+                    "textSize": 20,
+                    "fontWeight": "bold"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "column",
+              "props": {
+                "fillMaxWidth": false,
+                "spacing": 2
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "@{ name }",
+                    "textSize": 16,
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "@{ role }",
+                    "textSize": 12,
+                    "textColor": "#666666"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "spacer",
+              "props": { "width": 8 }
+            },
+            {
+              "type": "row",
+              "props": { "spacing": 2 }
+            }
+          ]
+        },
+        "ProductCard": {
+          "type": "column",
+          "props": {
+            "padding": 12,
+            "spacing": 8,
+            "backgroundColor": "#FFFFFF"
+          },
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "@{ title }",
+                "textSize": 16,
+                "fontWeight": "medium"
+              }
+            },
+            {
+              "type": "row",
+              "props": {
+                "spacing": 8,
+                "verticalAlignment": "center"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "@{ format(\"{} ₽\", price) }",
+                    "textSize": 18,
+                    "fontWeight": "bold",
+                    "textColor": "#2196F3"
+                  }
+                },
+                {
+                  "type": "text",
+                  "props": {
+                    "text": {
+                      "if": "@{ discount > 0 }",
+                      "then": "@{ \"-\" + discount + \"%\" }",
+                      "else": ""
+                    },
+                    "textSize": 12,
+                    "textColor": "#4CAF50",
+                    "fontWeight": "bold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "SectionHeader": {
+          "type": "column",
+          "props": {
+            "spacing": 4,
+            "padding": 8,
+            "backgroundColor": "@{ bgColor }"
+          },
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "@{ title }",
+                "textSize": 18,
+                "fontWeight": "bold"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "@{ subtitle }",
+                "textSize": 12,
+                "textColor": "#666666"
+              }
+            }
+          ]
+        }
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 16,
+          "spacing": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "Шаблонизация",
+              "textSize": 24,
+              "fontWeight": "bold"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "Шаблоны позволяют переиспользовать блоки JSON",
+              "textSize": 12,
+              "textColor": "#666666"
+            }
+          },
+          {
+            "type": "template",
+            "props": {
+              "ref": "SectionHeader",
+              "title": "Команда",
+              "subtitle": "Наши специалисты",
+              "bgColor": "#E3F2FD"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "template",
+                "props": {
+                  "ref": "UserCard",
+                  "name": "Иван Петров",
+                  "role": "Разработчик",
+                  "color": "#6200EE"
+                }
+              },
+              {
+                "type": "template",
+                "props": {
+                  "ref": "UserCard",
+                  "name": "Анна Смирнова",
+                  "role": "Дизайнер",
+                  "color": "#E91E63"
+                }
+              },
+              {
+                "type": "template",
+                "props": {
+                  "ref": "UserCard",
+                  "name": "Пётр Сидоров",
+                  "role": "Менеджер",
+                  "color": "#4CAF50"
+                }
+              }
+            ]
+          },
+          {
+            "type": "template",
+            "props": {
+              "ref": "SectionHeader",
+              "title": "Товары",
+              "subtitle": "Популярные позиции",
+              "bgColor": "#FFF8E1"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "template",
+                "props": {
+                  "ref": "ProductCard",
+                  "title": "Смартфон Pro Max",
+                  "price": 79990,
+                  "discount": 15
+                }
+              },
+              {
+                "type": "template",
+                "props": {
+                  "ref": "ProductCard",
+                  "title": "Беспроводные наушники",
+                  "price": 12990,
+                  "discount": 0
+                }
+              },
+              {
+                "type": "template",
+                "props": {
+                  "ref": "ProductCard",
+                  "title": "Умные часы",
+                  "price": 24990,
+                  "discount": 20
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+    """.trimIndent()
+    
+    /**
+     * Демо scoped modifiers — align и weight внутри Box/Row/Column.
+     */
+    val SCOPED_MODIFIERS = """
+    {
+      "variables": {
+        "showWeight": true
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 16,
+          "spacing": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "Scoped Modifiers",
+              "textSize": 24,
+              "fontWeight": "bold"
+            }
+          }
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "padding": 12,
+              "backgroundColor": "#E3F2FD"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Box + align",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "box",
+                "props": {
+                  "height": 120,
+                  "fillMaxWidth": true,
+                  "backgroundColor": "#BBDEFB"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "topStart",
+                      "align": "topStart",
+                      "textSize": 10
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "topEnd",
+                      "align": "topEnd",
+                      "textSize": 10
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "center",
+                      "align": "center",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "bottomStart",
+                      "align": "bottomStart",
+                      "textSize": 10
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "bottomEnd",
+                      "align": "bottomEnd",
+                      "textSize": 10
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "padding": 12,
+              "backgroundColor": "#FFF8E1"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Row + weight",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 4,
+                  "backgroundColor": "#FFE082"
+                },
+                "children": [
+                  {
+                    "type": "box",
+                    "props": {
+                      "weight": 1,
+                      "height": 50,
+                      "backgroundColor": "#FF9800",
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "1",
+                          "textColor": "#FFFFFF",
+                          "fontWeight": "bold"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "weight": 2,
+                      "height": 50,
+                      "backgroundColor": "#F57C00",
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "2",
+                          "textColor": "#FFFFFF",
+                          "fontWeight": "bold"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "weight": 1,
+                      "height": 50,
+                      "backgroundColor": "#FF9800",
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "1",
+                          "textColor": "#FFFFFF",
+                          "fontWeight": "bold"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "Соотношение: 1 : 2 : 1",
+                  "textSize": 12,
+                  "textColor": "#666666"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "padding": 12,
+              "backgroundColor": "#E8F5E9"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Row + align (вертикальное)",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 8,
+                  "backgroundColor": "#C8E6C9"
+                },
+                "children": [
+                  {
+                    "type": "box",
+                    "props": {
+                      "width": 60,
+                      "height": 80,
+                      "backgroundColor": "#4CAF50",
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "80",
+                          "textColor": "#FFFFFF"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "width": 60,
+                      "height": 40,
+                      "align": "top",
+                      "backgroundColor": "#81C784",
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "top",
+                          "textColor": "#FFFFFF",
+                          "textSize": 10
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "width": 60,
+                      "height": 40,
+                      "align": "center",
+                      "backgroundColor": "#66BB6A",
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "center",
+                          "textColor": "#FFFFFF",
+                          "textSize": 10
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "width": 60,
+                      "height": 40,
+                      "align": "bottom",
+                      "backgroundColor": "#43A047",
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "bottom",
+                          "textColor": "#FFFFFF",
+                          "textSize": 10
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "padding": 12,
+              "backgroundColor": "#F3E5F5"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Column + align (горизонтальное)",
+                  "textSize": 16,
+                  "fontWeight": "medium"
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 4,
+                  "backgroundColor": "#E1BEE7"
+                },
+                "children": [
+                  {
+                    "type": "box",
+                    "props": {
+                      "width": 100,
+                      "height": 30,
+                      "align": "start",
+                      "backgroundColor": "#9C27B0",
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "start",
+                          "textColor": "#FFFFFF",
+                          "textSize": 12
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "width": 100,
+                      "height": 30,
+                      "align": "center",
+                      "backgroundColor": "#8E24AA",
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "center",
+                          "textColor": "#FFFFFF",
+                          "textSize": 12
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "width": 100,
+                      "height": 30,
+                      "align": "end",
+                      "backgroundColor": "#7B1FA2",
+                      "contentAlignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "end",
+                          "textColor": "#FFFFFF",
+                          "textSize": 12
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+    """.trimIndent()
 }

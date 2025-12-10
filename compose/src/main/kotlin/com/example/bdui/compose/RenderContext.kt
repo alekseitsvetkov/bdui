@@ -4,6 +4,21 @@ import com.example.bdui.core.EvalContext
 import com.example.bdui.core.ExpressionEngine
 
 /**
+ * Тип родительского layout scope.
+ * Используется для применения scope-зависимых модификаторов (align, weight).
+ */
+enum class LayoutScope {
+    /** Вне контейнера или неизвестный scope */
+    NONE,
+    /** Внутри Box — доступен Modifier.align(Alignment) */
+    BOX,
+    /** Внутри Row — доступны Modifier.align(Alignment.Vertical), Modifier.weight() */
+    ROW,
+    /** Внутри Column — доступны Modifier.align(Alignment.Horizontal), Modifier.weight() */
+    COLUMN
+}
+
+/**
  * Контекст, передаваемый через дерево рендеринга.
  * Содержит всё необходимое для вычисления выражений и рендеринга компонентов.
  */
@@ -11,6 +26,9 @@ data class RenderContext(
     val evalContext: EvalContext,
     val engine: ExpressionEngine,
     val state: BduiState? = null,
+    val componentRegistry: BduiComponentRegistry? = null,
+    val templates: Map<String, com.example.bdui.core.Node> = emptyMap(),
+    val layoutScope: LayoutScope = LayoutScope.NONE,
     val onAction: (BduiAction) -> Unit = {}
 )
 
