@@ -2764,22 +2764,6 @@ object SampleJsons {
         },
         "children": [
           {
-            "type": "text",
-            "props": {
-              "text": "Шаблонизация",
-              "textSize": 24,
-              "fontWeight": "bold"
-            }
-          },
-          {
-            "type": "text",
-            "props": {
-              "text": "Шаблоны позволяют переиспользовать блоки JSON",
-              "textSize": 12,
-              "textColor": "#666666"
-            }
-          },
-          {
             "type": "template",
             "props": {
               "ref": "SectionHeader",
@@ -2887,14 +2871,6 @@ object SampleJsons {
           "spacing": 16
         },
         "children": [
-          {
-            "type": "text",
-            "props": {
-              "text": "Scoped Modifiers",
-              "textSize": 24,
-              "fontWeight": "bold"
-            }
-          }
           {
             "type": "column",
             "props": {
