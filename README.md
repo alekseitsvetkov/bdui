@@ -65,6 +65,7 @@ bdui/
 | **Кастомные компоненты** | Регистрация внешних компонентов без форков  |
 | **Шаблонизация**         | Переиспользуемые блоки JSON                 |
 | **Scoped Modifiers**     | `align`, `weight` внутри Box/Row/Column     |
+| **Input компоненты**     | `text_field`, `checkbox`, `switch`          |
 
 ### 🧩 Поддерживаемые компоненты
 
@@ -81,6 +82,9 @@ bdui/
 | `spacer`       | Пустое пространство              |
 | `animated_box` | Box с полной поддержкой анимаций |
 | `template`     | Вызов переиспользуемого шаблона  |
+| `text_field`   | Поле ввода текста                |
+| `checkbox`     | Чекбокс с меткой                 |
+| `switch`       | Переключатель с меткой           |
 
 ---
 
@@ -200,6 +204,116 @@ Bdui(
 | **Row**    | `weight` | Float (пропорция)                                |
 | **Column** | `align`  | `start`, `center`, `end`                         |
 | **Column** | `weight` | Float (пропорция)                                |
+
+---
+
+## 📝 Input компоненты
+
+Компоненты ввода с двусторонней привязкой к переменным:
+
+### text_field — Текстовое поле
+
+```json
+{
+  "type": "text_field",
+  "props": {
+    "value": "@{ userName }",
+    "onValueChange": "userName",
+    "label": "Имя пользователя",
+    "placeholder": "Введите имя",
+    "keyboardType": "text"
+  }
+}
+```
+
+| Prop           | Описание                                                   |
+| -------------- | ---------------------------------------------------------- |
+| `value`        | Текущее значение (выражение)                               |
+| `onValueChange`| Имя переменной для обновления                              |
+| `label`        | Метка поля                                                 |
+| `placeholder`  | Текст-подсказка                                            |
+| `enabled`      | Включено ли поле (по умолчанию `true`)                     |
+| `singleLine`   | Однострочный режим (по умолчанию `true`)                   |
+| `maxLines`     | Максимальное количество строк                              |
+| `keyboardType` | `text`, `number`, `decimal`, `email`, `phone`, `password`  |
+
+### checkbox — Чекбокс
+
+```json
+{
+  "type": "checkbox",
+  "props": {
+    "checked": "@{ agreedToTerms }",
+    "onCheckedChange": "agreedToTerms",
+    "label": "Я принимаю условия"
+  }
+}
+```
+
+| Prop             | Описание                                  |
+| ---------------- | ----------------------------------------- |
+| `checked`        | Состояние (выражение)                     |
+| `onCheckedChange`| Имя переменной для переключения           |
+| `label`          | Текст метки                               |
+| `enabled`        | Включён ли чекбокс                        |
+| `checkedColor`   | Цвет в отмеченном состоянии               |
+
+### switch — Переключатель
+
+```json
+{
+  "type": "switch",
+  "props": {
+    "checked": "@{ darkMode }",
+    "onCheckedChange": "darkMode",
+    "label": "Тёмная тема"
+  }
+}
+```
+
+| Prop             | Описание                                  |
+| ---------------- | ----------------------------------------- |
+| `checked`        | Состояние (выражение)                     |
+| `onCheckedChange`| Имя переменной для переключения           |
+| `label`          | Текст метки                               |
+| `enabled`        | Включён ли переключатель                  |
+| `thumbColor`     | Цвет ползунка                             |
+| `trackColor`     | Цвет дорожки                              |
+
+### Пример формы
+
+```json
+{
+  "type": "column",
+  "props": { "spacing": 12 },
+  "children": [
+    {
+      "type": "text_field",
+      "props": {
+        "value": "@{ email }",
+        "onValueChange": "email",
+        "label": "Email",
+        "keyboardType": "email"
+      }
+    },
+    {
+      "type": "checkbox",
+      "props": {
+        "checked": "@{ agreedToTerms }",
+        "onCheckedChange": "agreedToTerms",
+        "label": "Принимаю условия"
+      }
+    },
+    {
+      "type": "button",
+      "props": {
+        "text": "Отправить",
+        "enabled": "@{ agreedToTerms && len(email) > 0 }"
+      }
+    }
+  ]
+}
+```
 
 ---
 
@@ -403,7 +517,7 @@ state.clearList("items")
 
 ## 📊 Демо-приложение
 
-13 вкладок с примерами:
+14 вкладок с примерами:
 
 1. **Основное** — базовые компоненты
 2. **Выражения** — математика и сравнения
@@ -417,7 +531,8 @@ state.clearList("items")
 10. **Картинки** — загрузка изображений из сети
 11. **Кастомные** — внешние компоненты
 12. **Шаблоны** — переиспользуемые блоки
-13. **Scoped** — align и weight модификаторы
+13. **Модификаторы** — align и weight
+14. **Input** — text_field, checkbox, switch
 
 ---
 

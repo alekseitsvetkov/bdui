@@ -3227,4 +3227,400 @@ object SampleJsons {
       }
     }
     """.trimIndent()
+    
+    /**
+     * Пример с Input-компонентами: text_field, checkbox, switch.
+     */
+    val INPUT_COMPONENTS = """
+    {
+      "variables": {
+        "userName": "",
+        "email": "",
+        "password": "",
+        "agreedToTerms": false,
+        "subscribeNews": true,
+        "darkMode": false,
+        "notifications": true,
+        "autoSave": false,
+        "premium": false
+      },
+      "root": {
+        "type": "column",
+        "props": {
+          "padding": 0,
+          "spacing": 16,
+          "backgroundColor": "#F8FAFC"
+        },
+        "children": [
+          {
+            "type": "box",
+            "props": {
+              "backgroundColor": "#FFFFFF",
+              "padding": 20
+            },
+            "children": [
+              {
+                "type": "column",
+                "props": { "spacing": 16 },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "Создать аккаунт",
+                      "textSize": 22,
+                      "fontWeight": "bold",
+                      "textColor": "#1E293B"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "Заполните данные для регистрации",
+                      "textSize": 14,
+                      "textColor": "#64748B"
+                    }
+                  },
+                  {
+                    "type": "text_field",
+                    "props": {
+                      "value": "@{ userName }",
+                      "onValueChange": "userName",
+                      "label": "Имя пользователя",
+                      "placeholder": "Введите имя"
+                    }
+                  },
+                  {
+                    "type": "text_field",
+                    "props": {
+                      "value": "@{ email }",
+                      "onValueChange": "email",
+                      "label": "Email",
+                      "placeholder": "your@email.com",
+                      "keyboardType": "email"
+                    }
+                  },
+                  {
+                    "type": "text_field",
+                    "props": {
+                      "value": "@{ password }",
+                      "onValueChange": "password",
+                      "label": "Пароль",
+                      "placeholder": "Минимум 8 символов",
+                      "keyboardType": "password"
+                    }
+                  },
+                  {
+                    "type": "spacer",
+                    "props": { "height": 4 }
+                  },
+                  {
+                    "type": "checkbox",
+                    "props": {
+                      "checked": "@{ agreedToTerms }",
+                      "onCheckedChange": "agreedToTerms",
+                      "label": "Принимаю условия использования",
+                      "checkedColor": "#6366F1",
+                      "uncheckedColor": "#94A3B8"
+                    }
+                  },
+                  {
+                    "type": "checkbox",
+                    "props": {
+                      "checked": "@{ subscribeNews }",
+                      "onCheckedChange": "subscribeNews",
+                      "label": "Получать новости и обновления",
+                      "checkedColor": "#6366F1",
+                      "uncheckedColor": "#94A3B8"
+                    }
+                  },
+                  {
+                    "type": "spacer",
+                    "props": { "height": 8 }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "text": "@{ agreedToTerms && len(userName) > 2 && len(email) > 4 && len(password) > 5 ? \"Создать аккаунт\" : \"Заполните все поля\" }",
+                      "enabled": "@{ agreedToTerms && len(userName) > 2 && len(email) > 4 && len(password) > 5 }",
+                      "backgroundColor": "#6366F1",
+                      "actionId": "register"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          
+          {
+            "type": "box",
+            "props": {
+              "backgroundColor": "#FFFFFF",
+              "padding": 20
+            },
+            "children": [
+              {
+                "type": "column",
+                "props": { "spacing": 12 },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "Настройки",
+                      "textSize": 18,
+                      "fontWeight": "bold",
+                      "textColor": "#1E293B"
+                    }
+                  },
+                  {
+                    "type": "spacer",
+                    "props": { "height": 4 }
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "backgroundColor": "#F1F5F9",
+                      "padding": 16
+                    },
+                    "children": [
+                      {
+                        "type": "switch",
+                        "props": {
+                          "checked": "@{ darkMode }",
+                          "onCheckedChange": "darkMode",
+                          "label": "Тёмная тема"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "backgroundColor": "#F1F5F9",
+                      "padding": 16
+                    },
+                    "children": [
+                      {
+                        "type": "switch",
+                        "props": {
+                          "checked": "@{ notifications }",
+                          "onCheckedChange": "notifications",
+                          "label": "Уведомления"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "backgroundColor": "#F1F5F9",
+                      "padding": 16
+                    },
+                    "children": [
+                      {
+                        "type": "switch",
+                        "props": {
+                          "checked": "@{ autoSave }",
+                          "onCheckedChange": "autoSave",
+                          "label": "Автосохранение"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "props": {
+                      "backgroundColor": "@{ premium ? \"#EEF2FF\" : \"#F1F5F9\" }",
+                      "padding": 16
+                    },
+                    "children": [
+                      {
+                        "type": "row",
+                        "props": {
+                          "verticalAlignment": "center",
+                          "horizontalArrangement": "spaceBetween"
+                        },
+                        "children": [
+                          {
+                            "type": "column",
+                            "props": { 
+                              "spacing": 2,
+                              "fillMaxWidth": false
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "Подписка",
+                                  "fontWeight": "bold",
+                                  "textColor": "@{ premium ? \"#6366F1\" : \"#1E293B\" }"
+                                }
+                              },
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "Расширенные функции",
+                                  "textSize": 12,
+                                  "textColor": "#64748B"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "switch",
+                            "props": {
+                              "checked": "@{ premium }",
+                              "onCheckedChange": "premium"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          
+          {
+            "type": "box",
+            "props": {
+              "backgroundColor": "#FFFFFF",
+              "padding": 20
+            },
+            "children": [
+              {
+                "type": "column",
+                "props": { "spacing": 12 },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "Статус формы",
+                      "textSize": 16,
+                      "fontWeight": "bold",
+                      "textColor": "#1E293B"
+                    }
+                  },
+                  {
+                    "type": "row",
+                    "props": { "spacing": 10 },
+                    "children": [
+                      {
+                        "type": "box",
+                        "props": {
+                          "backgroundColor": "@{ len(userName) > 0 ? \"#10B981\" : \"#CBD5E1\" }",
+                          "width": 10,
+                          "height": 10
+                        },
+                        "children": []
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ len(userName) > 0 ? userName : \"Имя не указано\" }",
+                          "textColor": "@{ len(userName) > 0 ? \"#1E293B\" : \"#94A3B8\" }"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": { "spacing": 10 },
+                    "children": [
+                      {
+                        "type": "box",
+                        "props": {
+                          "backgroundColor": "@{ len(email) > 4 ? \"#10B981\" : \"#CBD5E1\" }",
+                          "width": 10,
+                          "height": 10
+                        },
+                        "children": []
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ len(email) > 4 ? email : \"Email не указан\" }",
+                          "textColor": "@{ len(email) > 4 ? \"#1E293B\" : \"#94A3B8\" }"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": { "spacing": 10 },
+                    "children": [
+                      {
+                        "type": "box",
+                        "props": {
+                          "backgroundColor": "@{ len(password) > 5 ? \"#10B981\" : \"#CBD5E1\" }",
+                          "width": 10,
+                          "height": 10
+                        },
+                        "children": []
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ len(password) > 5 ? repeat(\"•\", len(password)) : \"Пароль не указан\" }",
+                          "textColor": "@{ len(password) > 5 ? \"#1E293B\" : \"#94A3B8\" }"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": { "spacing": 10 },
+                    "children": [
+                      {
+                        "type": "box",
+                        "props": {
+                          "backgroundColor": "@{ agreedToTerms ? \"#10B981\" : \"#EF4444\" }",
+                          "width": 10,
+                          "height": 10
+                        },
+                        "children": []
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ agreedToTerms ? \"Условия приняты\" : \"Требуется согласие\" }",
+                          "textColor": "@{ agreedToTerms ? \"#1E293B\" : \"#EF4444\" }"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "spacer",
+                    "props": { "height": 4 }
+                  },
+                  {
+                    "type": "row",
+                    "props": { "spacing": 10 },
+                    "children": [
+                      {
+                        "type": "box",
+                        "props": {
+                          "backgroundColor": "@{ premium ? \"#6366F1\" : \"#CBD5E1\" }",
+                          "width": 10,
+                          "height": 10
+                        },
+                        "children": []
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "@{ premium ? \"Premium активен\" : \"Стандартный аккаунт\" }",
+                          "textColor": "@{ premium ? \"#6366F1\" : \"#94A3B8\" }"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+    """.trimIndent()
 }

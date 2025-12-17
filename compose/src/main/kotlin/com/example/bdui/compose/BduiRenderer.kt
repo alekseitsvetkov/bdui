@@ -7,10 +7,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -161,6 +171,10 @@ fun RenderPreparedNode(node: PNode, ctx: RenderContext) {
         "lazy_column" -> RenderLazyColumnP(node, scopedCtx)
         "lazy_row" -> RenderLazyRowP(node, scopedCtx)
         "template" -> RenderTemplateP(node, scopedCtx)
+        // Input компоненты
+        "text_field" -> RenderTextFieldP(node, scopedCtx)
+        "checkbox" -> RenderCheckboxP(node, scopedCtx)
+        "switch" -> RenderSwitchP(node, scopedCtx)
         else -> {
             // Кастомные компоненты из реестра
             val customComponent = scopedCtx.componentRegistry?.get(node.type)
@@ -1844,4 +1858,242 @@ private fun RenderTemplateP(node: PNode, ctx: RenderContext) {
     )
     
     RenderPreparedNode(template, templateCtx)
+}
+
+// ============================================================================
+// Input компоненты
+// ============================================================================
+
+/**
+ * Рендерит текстовое поле ввода.
+ * 
+ * Свойства:
+ * - value: Текущее значение (поддерживает выражения)
+ * - onValueChange: Имя переменной для обновления при изменении
+ * - placeholder: Текст-подсказка
+ * - label: Метка поля
+ * - enabled: Включено ли поле (по умолчанию true)
+ * - singleLine: Однострочный режим (по умолчанию true)
+ * - maxLines: Максимальное количество строк
+ * - keyboardType: Тип клавиатуры ("text", "number", "email", "phone", "password")
+ * - textColor: Цвет текста
+ * - backgroundColor: Цвет фона
+ * 
+ * Пример JSON:
+ * ```json
+ * {
+ *   "type": "text_field",
+ *   "props": {
+ *     "value": "@{ userName }",
+ *     "onValueChange": "userName",
+ *     "label": "Имя пользователя",
+ *     "placeholder": "Введите имя"
+ *   }
+ * }
+ * ```
+ */
+@Composable
+private fun RenderTextFieldP(node: PNode, ctx: RenderContext) {
+    val value = node.prop("value")?.evaluateString(ctx.evalContext) ?: ""
+    val variableName = node.staticString("onValueChange")
+    val placeholder = node.prop("placeholder")?.evaluateString(ctx.evalContext)
+    val label = node.prop("label")?.evaluateString(ctx.evalContext)
+    val enabled = node.prop("enabled")?.evaluateBoolean(ctx.evalContext) ?: true
+    val singleLine = node.staticBoolean("singleLine", true)
+    val maxLines = node.staticInt("maxLines") ?: if (singleLine) 1 else Int.MAX_VALUE
+    val keyboardType = node.staticString("keyboardType") ?: "text"
+    val textColor = node.prop("textColor")?.evaluateString(ctx.evalContext)?.let { parseColor(it) }
+    val fillWidth = node.staticBoolean("fillMaxWidth", true)
+    
+    val keyboard = when (keyboardType) {
+        "number" -> KeyboardType.Number
+        "decimal" -> KeyboardType.Decimal
+        "email" -> KeyboardType.Email
+        "phone" -> KeyboardType.Phone
+        "uri" -> KeyboardType.Uri
+        else -> KeyboardType.Text
+    }
+    
+    val isPassword = keyboardType == "password"
+    val visualTransformation = if (isPassword) {
+        PasswordVisualTransformation()
+    } else {
+        VisualTransformation.None
+    }
+    
+    OutlinedTextField(
+        value = value,
+        onValueChange = { newValue ->
+            variableName?.let { varName ->
+                ctx.onAction(BduiAction.SetVariable(varName, newValue))
+            }
+            ctx.onAction(BduiAction.TextChanged(node.id, newValue))
+        },
+        modifier = Modifier.then(if (fillWidth) Modifier.fillMaxWidth() else Modifier),
+        enabled = enabled,
+        label = label?.let { { Text(it) } },
+        placeholder = placeholder?.let { { Text(it) } },
+        singleLine = singleLine,
+        maxLines = maxLines,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        visualTransformation = visualTransformation,
+        colors = if (textColor != null) {
+            TextFieldDefaults.colors(
+                focusedTextColor = textColor,
+                unfocusedTextColor = textColor
+            )
+        } else {
+            TextFieldDefaults.colors()
+        }
+    )
+}
+
+/**
+ * Рендерит чекбокс.
+ * 
+ * Свойства:
+ * - checked: Состояние чекбокса (поддерживает выражения)
+ * - onCheckedChange: Имя переменной для переключения
+ * - label: Текст метки рядом с чекбоксом
+ * - enabled: Включён ли чекбокс (по умолчанию true)
+ * - checkedColor: Цвет в отмеченном состоянии
+ * - uncheckedColor: Цвет в не отмеченном состоянии
+ * 
+ * Пример JSON:
+ * ```json
+ * {
+ *   "type": "checkbox",
+ *   "props": {
+ *     "checked": "@{ agreedToTerms }",
+ *     "onCheckedChange": "agreedToTerms",
+ *     "label": "Я принимаю условия"
+ *   }
+ * }
+ * ```
+ */
+@Composable
+private fun RenderCheckboxP(node: PNode, ctx: RenderContext) {
+    val checked = node.prop("checked")?.evaluateBoolean(ctx.evalContext) ?: false
+    val variableName = node.staticString("onCheckedChange")
+    val label = node.prop("label")?.evaluateString(ctx.evalContext)
+    val enabled = node.prop("enabled")?.evaluateBoolean(ctx.evalContext) ?: true
+    val checkedColor = node.staticString("checkedColor")?.let { parseColor(it) }
+    val uncheckedColor = node.staticString("uncheckedColor")?.let { parseColor(it) }
+    
+    val colors = if (checkedColor != null || uncheckedColor != null) {
+        CheckboxDefaults.colors(
+            checkedColor = checkedColor ?: CheckboxDefaults.colors().checkedBoxColor,
+            uncheckedColor = uncheckedColor ?: CheckboxDefaults.colors().uncheckedBoxColor
+        )
+    } else {
+        CheckboxDefaults.colors()
+    }
+    
+    if (label != null) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = { newValue ->
+                    variableName?.let { varName ->
+                        ctx.onAction(BduiAction.SetVariable(varName, newValue))
+                    }
+                    ctx.onAction(BduiAction.CheckedChanged(node.id, newValue))
+                },
+                enabled = enabled,
+                colors = colors
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = label)
+        }
+    } else {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = { newValue ->
+                variableName?.let { varName ->
+                    ctx.onAction(BduiAction.SetVariable(varName, newValue))
+                }
+                ctx.onAction(BduiAction.CheckedChanged(node.id, newValue))
+            },
+            enabled = enabled,
+            colors = colors
+        )
+    }
+}
+
+/**
+ * Рендерит переключатель (switch).
+ * 
+ * Свойства:
+ * - checked: Состояние переключателя (поддерживает выражения)
+ * - onCheckedChange: Имя переменной для переключения
+ * - label: Текст метки рядом с переключателем
+ * - enabled: Включён ли переключатель (по умолчанию true)
+ * - thumbColor: Цвет ползунка
+ * - trackColor: Цвет дорожки
+ * 
+ * Пример JSON:
+ * ```json
+ * {
+ *   "type": "switch",
+ *   "props": {
+ *     "checked": "@{ darkMode }",
+ *     "onCheckedChange": "darkMode",
+ *     "label": "Тёмная тема"
+ *   }
+ * }
+ * ```
+ */
+@Composable
+private fun RenderSwitchP(node: PNode, ctx: RenderContext) {
+    val checked = node.prop("checked")?.evaluateBoolean(ctx.evalContext) ?: false
+    val variableName = node.staticString("onCheckedChange")
+    val label = node.prop("label")?.evaluateString(ctx.evalContext)
+    val enabled = node.prop("enabled")?.evaluateBoolean(ctx.evalContext) ?: true
+    val thumbColor = node.staticString("thumbColor")?.let { parseColor(it) }
+    val trackColor = node.staticString("trackColor")?.let { parseColor(it) }
+    
+    val colors = if (thumbColor != null || trackColor != null) {
+        SwitchDefaults.colors(
+            checkedThumbColor = thumbColor ?: SwitchDefaults.colors().checkedThumbColor,
+            checkedTrackColor = trackColor ?: SwitchDefaults.colors().checkedTrackColor
+        )
+    } else {
+        SwitchDefaults.colors()
+    }
+    
+    if (label != null) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = label)
+            Switch(
+                checked = checked,
+                onCheckedChange = { newValue ->
+                    variableName?.let { varName ->
+                        ctx.onAction(BduiAction.SetVariable(varName, newValue))
+                    }
+                    ctx.onAction(BduiAction.CheckedChanged(node.id, newValue))
+                },
+                enabled = enabled,
+                colors = colors
+            )
+        }
+    } else {
+        Switch(
+            checked = checked,
+            onCheckedChange = { newValue ->
+                variableName?.let { varName ->
+                    ctx.onAction(BduiAction.SetVariable(varName, newValue))
+                }
+                ctx.onAction(BduiAction.CheckedChanged(node.id, newValue))
+            },
+            enabled = enabled,
+            colors = colors
+        )
+    }
 }

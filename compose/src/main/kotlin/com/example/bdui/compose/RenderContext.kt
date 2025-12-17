@@ -99,4 +99,22 @@ sealed class BduiAction {
         val fieldName: String,
         val fieldValue: Any?
     ) : BduiAction()
+    
+    // ========================================================================
+    // Действия с Input компонентами
+    // ========================================================================
+    
+    /**
+     * Текст в поле ввода изменился.
+     * @param nodeId ID узла текстового поля
+     * @param value Новое значение текста
+     */
+    data class TextChanged(val nodeId: String?, val value: String) : BduiAction()
+    
+    /**
+     * Состояние чекбокса или переключателя изменилось.
+     * @param nodeId ID узла
+     * @param checked Новое состояние
+     */
+    data class CheckedChanged(val nodeId: String?, val checked: Boolean) : BduiAction()
 }

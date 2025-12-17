@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
 fun MainScreen() {
     val context = LocalContext.current
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Основное", "Выражения", "Условия", "Реактивность", "Области", "Анимации", "Функции", "Списки", "Реакт.списки", "Картинки", "Кастомные", "Шаблоны", "Модификаторы")
+    val tabs = listOf("Основное", "Выражения", "Условия", "Реактивность", "Области", "Анимации", "Функции", "Списки", "Реакт.списки", "Картинки", "Кастомные", "Шаблоны", "Модификаторы", "Форма")
     
     // Реестр кастомных компонентов
     val componentRegistry = remember {
@@ -178,7 +178,8 @@ fun MainScreen() {
                     9 -> SampleJsons.IMAGES
                     10 -> SampleJsons.CUSTOM_COMPONENTS
                     11 -> SampleJsons.TEMPLATES
-                    else -> SampleJsons.SCOPED_MODIFIERS
+                    12 -> SampleJsons.SCOPED_MODIFIERS
+                    else -> SampleJsons.INPUT_COMPONENTS
                 }
                 
                 // Parse document and create reactive state
@@ -248,6 +249,12 @@ fun MainScreen() {
                             }
                             is BduiAction.UpdateListItemField -> {
                                 // Handled automatically
+                            }
+                            is BduiAction.TextChanged -> {
+                                // Handled automatically via SetVariable
+                            }
+                            is BduiAction.CheckedChanged -> {
+                                // Handled automatically via SetVariable
                             }
                         }
                     }
