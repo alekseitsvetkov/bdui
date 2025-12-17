@@ -23,15 +23,13 @@ import androidx.compose.ui.unit.sp
 import com.example.bdui.compose.Bdui
 import com.example.bdui.compose.BduiAction
 import com.example.bdui.compose.BduiComponentRegistry
+import com.example.bdui.compose.evalInt
+import com.example.bdui.compose.evalString
 import com.example.bdui.compose.rememberBduiState
+import com.example.bdui.compose.staticInt
+import com.example.bdui.compose.staticString
 import com.example.bdui.core.BduiJson
-import com.example.bdui.core.Value
-import com.example.bdui.core.evaluate
-import com.example.bdui.core.toDynamicInt
-import com.example.bdui.core.toDynamicString
 import com.example.bdui.demo.ui.theme.BduiDemoTheme
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonPrimitive
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,14 +55,9 @@ fun MainScreen() {
         BduiComponentRegistry.create {
             // Компонент рейтинга
             register("rating_stars") { node, ctx ->
-                val ratingJson = node.props["rating"]
-                val maxStarsJson = node.props["maxStars"]
-                val colorJson = node.props["color"]
-                
-                val ratingDv = ratingJson?.toDynamicInt()
-                val rating = ratingDv?.evaluate(ctx.engine, ctx.evalContext) { v: Value -> v.asNumber().toInt() } ?: 0
-                val maxStars = maxStarsJson?.jsonPrimitive?.intOrNull ?: 5
-                val starColor = colorJson?.jsonPrimitive?.content?.let { 
+                val rating = node.evalInt("rating", ctx) ?: 0
+                val maxStars = node.staticInt("maxStars") ?: 5
+                val starColor = node.staticString("color")?.let { 
                     try { Color(android.graphics.Color.parseColor(it)) } catch (e: Exception) { Color(0xFFFFD700) }
                 } ?: Color(0xFFFFD700)
                 
@@ -81,14 +74,9 @@ fun MainScreen() {
             
             // Компонент аватара с инициалами
             register("avatar") { node, ctx ->
-                val nameJson = node.props["name"]
-                val sizeJson = node.props["size"]
-                val colorJson = node.props["backgroundColor"]
-                
-                val nameDv = nameJson?.toDynamicString()
-                val name = nameDv?.evaluate(ctx.engine, ctx.evalContext) { v: Value -> v.asString() } ?: "?"
-                val size = sizeJson?.jsonPrimitive?.intOrNull ?: 48
-                val bgColor = colorJson?.jsonPrimitive?.content?.let {
+                val name = node.evalString("name", ctx) ?: "?"
+                val size = node.staticInt("size") ?: 48
+                val bgColor = node.staticString("backgroundColor")?.let {
                     try { Color(android.graphics.Color.parseColor(it)) } catch (e: Exception) { Color(0xFF6200EE) }
                 } ?: Color(0xFF6200EE)
                 
@@ -117,13 +105,10 @@ fun MainScreen() {
             
             // Компонент разделителя
             register("divider") { node, _ ->
-                val colorJson = node.props["color"]
-                val thicknessJson = node.props["thickness"]
-                
-                val color = colorJson?.jsonPrimitive?.content?.let {
+                val color = node.staticString("color")?.let {
                     try { Color(android.graphics.Color.parseColor(it)) } catch (e: Exception) { Color(0xFFCCCCCC) }
                 } ?: Color(0xFFCCCCCC)
-                val thickness = thicknessJson?.jsonPrimitive?.intOrNull ?: 1
+                val thickness = node.staticInt("thickness") ?: 1
                 
                 HorizontalDivider(
                     thickness = thickness.dp,
@@ -133,16 +118,11 @@ fun MainScreen() {
             
             // Компонент бейджа
             register("badge") { node, ctx ->
-                val textJson = node.props["text"]
-                val colorJson = node.props["color"]
-                val textColorJson = node.props["textColor"]
-                
-                val textDv = textJson?.toDynamicString()
-                val text = textDv?.evaluate(ctx.engine, ctx.evalContext) { v: Value -> v.asString() } ?: ""
-                val bgColor = colorJson?.jsonPrimitive?.content?.let {
+                val text = node.evalString("text", ctx) ?: ""
+                val bgColor = node.staticString("color")?.let {
                     try { Color(android.graphics.Color.parseColor(it)) } catch (e: Exception) { Color(0xFFE91E63) }
                 } ?: Color(0xFFE91E63)
-                val txtColor = textColorJson?.jsonPrimitive?.content?.let {
+                val txtColor = node.staticString("textColor")?.let {
                     try { Color(android.graphics.Color.parseColor(it)) } catch (e: Exception) { Color.White }
                 } ?: Color.White
                 

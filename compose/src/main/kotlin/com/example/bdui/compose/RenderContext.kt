@@ -28,6 +28,8 @@ data class RenderContext(
     val state: BduiState? = null,
     val componentRegistry: BduiComponentRegistry? = null,
     val templates: Map<String, com.example.bdui.core.Node> = emptyMap(),
+    /** Подготовленные шаблоны с предварительно распарсенными выражениями */
+    val preparedTemplates: Map<String, com.example.bdui.core.PreparedNode> = emptyMap(),
     val layoutScope: LayoutScope = LayoutScope.NONE,
     val onAction: (BduiAction) -> Unit = {}
 )

@@ -25,8 +25,21 @@ import coil.compose.SubcomposeAsyncImage
 import com.example.bdui.core.*
 import kotlinx.serialization.json.*
 
+// ============================================================================
+// Типы псевдонимов для удобства
+// ============================================================================
+
+/** Псевдоним для подготовленного узла */
+private typealias PNode = PreparedNode
+
+/** Псевдоним для подготовленного свойства */
+private typealias PProp = PreparedProp
+
 /**
  * Главная точка входа для рендеринга документа BDUI с реактивным состоянием.
+ * 
+ * Использует PreparedDocument для оптимизированного рендеринга без парсинга
+ * выражений при каждой рекомпозиции.
  * 
  * @param state Реактивный держатель состояния для документа
  * @param componentRegistry Опциональный реестр кастомных компонентов
@@ -50,6 +63,7 @@ fun Bdui(
         state = state,
         componentRegistry = componentRegistry,
         templates = state.document.templates,
+        preparedTemplates = state.prepared.templates,
         onAction = { action ->
             // Обрабатываем встроенные действия
             when (action) {
@@ -90,7 +104,8 @@ fun Bdui(
     )
     
     Box(modifier = modifier) {
-        RenderNode(state.document.root, ctx)
+        // Используем подготовленный документ для рендеринга
+        RenderPreparedNode(state.prepared.root, ctx)
     }
 }
 
@@ -105,8 +120,56 @@ fun Bdui(
     componentRegistry: BduiComponentRegistry? = null,
     onAction: (BduiAction) -> Unit = {}
 ) {
-    val state = rememberBduiState(document)
+    val engine = remember { ExpressionEngine() }
+    val state = rememberBduiState(document, engine)
     Bdui(state = state, modifier = modifier, componentRegistry = componentRegistry, onAction = onAction)
+}
+
+// ============================================================================
+// Оптимизированный рендеринг с PreparedNode
+// ============================================================================
+
+/**
+ * Создаёт новый RenderContext с локальными переменными из узла.
+ */
+private fun RenderContext.withScopedVariables(node: PNode): RenderContext {
+    if (node.variables.isEmpty()) {
+        return this
+    }
+    val localVars = node.variables.mapValues { (_, v) -> jsonElementToValue(v) }
+    val scopedEvalContext = evalContext.withAdditional(localVars)
+    return copy(evalContext = scopedEvalContext)
+}
+
+/**
+ * Рендерит подготовленный узел (PreparedNode) на основе его типа.
+ * Не требует парсинга выражений — всё уже распарсено!
+ */
+@Composable
+fun RenderPreparedNode(node: PNode, ctx: RenderContext) {
+    val scopedCtx = ctx.withScopedVariables(node)
+    
+    when (node.type) {
+        "column" -> RenderColumnP(node, scopedCtx)
+        "row" -> RenderRowP(node, scopedCtx)
+        "box" -> RenderBoxP(node, scopedCtx)
+        "text" -> RenderTextP(node, scopedCtx)
+        "button" -> RenderButtonP(node, scopedCtx)
+        "spacer" -> RenderSpacerP(node, scopedCtx)
+        "image" -> RenderImageP(node, scopedCtx)
+        "animated_box" -> RenderAnimatedBoxP(node, scopedCtx)
+        "lazy_column" -> RenderLazyColumnP(node, scopedCtx)
+        "lazy_row" -> RenderLazyRowP(node, scopedCtx)
+        "template" -> RenderTemplateP(node, scopedCtx)
+        else -> {
+            // Кастомные компоненты из реестра
+            val customComponent = scopedCtx.componentRegistry?.get(node.type)
+            if (customComponent != null) {
+                customComponent.Render(node, scopedCtx)
+            }
+            // Если компонент не найден — ничего не рендерим
+        }
+    }
 }
 
 /**
@@ -154,12 +217,8 @@ fun RenderNode(node: Node, ctx: RenderContext) {
         "lazy_row" -> RenderLazyRow(node, scopedCtx)
         "template" -> RenderTemplate(node, scopedCtx)
         else -> {
-            // Проверяем реестр кастомных компонентов
-            val customComponent = scopedCtx.componentRegistry?.get(node.type)
-            if (customComponent != null) {
-                customComponent.Render(node, scopedCtx)
-            }
-            // Если компонент не найден — ничего не рендерим
+            // Неизвестный тип — ничего не рендерим
+            // Кастомные компоненты поддерживаются только через RenderPreparedNode
         }
     }
 }
@@ -1129,4 +1188,660 @@ private fun parseColor(colorString: String): Color? {
     } catch (e: Exception) {
         null
     }
+}
+
+// ============================================================================
+// Оптимизированные компоненты (используют PreparedNode)
+// Хелперы для доступа к свойствам находятся в BduiComponentRegistry.kt
+// ============================================================================
+
+@Composable
+private fun RenderColumnP(node: PNode, ctx: RenderContext) {
+    val padding = node.staticInt("padding", 0)
+    val spacing = node.staticInt("spacing", 0)
+    val horizontalAlignment = when (node.staticString("horizontalAlignment")) {
+        "center" -> Alignment.CenterHorizontally
+        "end" -> Alignment.End
+        else -> Alignment.Start
+    }
+    
+    val backgroundColor = node.prop("backgroundColor")?.evaluateString(ctx.evalContext)?.let { parseColor(it) }
+    val fillWidth = node.staticBoolean("fillMaxWidth", true)
+    
+    val childCtx = ctx.copy(layoutScope = LayoutScope.COLUMN)
+    
+    Column(
+        modifier = Modifier
+            .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
+            .padding(padding.dp)
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier),
+        verticalArrangement = Arrangement.spacedBy(spacing.dp),
+        horizontalAlignment = horizontalAlignment
+    ) {
+        node.children.forEach { child ->
+            val childModifier = buildColumnChildModifierP(child, childCtx)
+            Box(modifier = childModifier) {
+                RenderPreparedNode(child, childCtx)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.buildColumnChildModifierP(node: PNode, ctx: RenderContext): Modifier {
+    var modifier: Modifier = Modifier
+    var hasWeight = false
+    
+    node.prop("weight")?.let { weightProp ->
+        val weight = weightProp.evaluateDouble(ctx.evalContext)?.toFloat()
+        if (weight != null && weight > 0f) {
+            modifier = modifier.weight(weight)
+            hasWeight = true
+        }
+    }
+    
+    if (hasWeight) {
+        modifier = modifier.fillMaxWidth()
+    }
+    
+    node.staticString("align")?.let { alignStr ->
+        val alignment = when (alignStr) {
+            "start" -> Alignment.Start
+            "center" -> Alignment.CenterHorizontally
+            "end" -> Alignment.End
+            else -> null
+        }
+        alignment?.let { modifier = modifier.align(it) }
+    }
+    
+    return modifier
+}
+
+@Composable
+private fun RenderRowP(node: PNode, ctx: RenderContext) {
+    val padding = node.staticInt("padding", 0)
+    val spacing = node.staticInt("spacing", 0)
+    val verticalAlignment = when (node.staticString("verticalAlignment")) {
+        "center" -> Alignment.CenterVertically
+        "bottom" -> Alignment.Bottom
+        else -> Alignment.Top
+    }
+    val horizontalArrangement = when (node.staticString("horizontalArrangement")) {
+        "center" -> Arrangement.spacedBy(spacing.dp, Alignment.CenterHorizontally)
+        "end" -> Arrangement.spacedBy(spacing.dp, Alignment.End)
+        "spaceBetween" -> Arrangement.SpaceBetween
+        "spaceAround" -> Arrangement.SpaceAround
+        "spaceEvenly" -> Arrangement.SpaceEvenly
+        else -> Arrangement.spacedBy(spacing.dp)
+    }
+    
+    val backgroundColor = node.prop("backgroundColor")?.evaluateString(ctx.evalContext)?.let { parseColor(it) }
+    val fillWidth = node.staticBoolean("fillMaxWidth", true)
+    
+    val childCtx = ctx.copy(layoutScope = LayoutScope.ROW)
+    
+    Row(
+        modifier = Modifier
+            .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
+            .padding(padding.dp)
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier),
+        horizontalArrangement = horizontalArrangement,
+        verticalAlignment = verticalAlignment
+    ) {
+        node.children.forEach { child ->
+            val childModifier = buildRowChildModifierP(child, childCtx)
+            Box(modifier = childModifier) {
+                RenderPreparedNode(child, childCtx)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.buildRowChildModifierP(node: PNode, ctx: RenderContext): Modifier {
+    var modifier: Modifier = Modifier
+    var hasWeight = false
+    
+    node.prop("weight")?.let { weightProp ->
+        val weight = weightProp.evaluateDouble(ctx.evalContext)?.toFloat()
+        if (weight != null && weight > 0f) {
+            modifier = modifier.weight(weight)
+            hasWeight = true
+        }
+    }
+    
+    if (hasWeight) {
+        modifier = modifier.fillMaxHeight()
+    }
+    
+    node.staticString("align")?.let { alignStr ->
+        val alignment = when (alignStr) {
+            "top" -> Alignment.Top
+            "center" -> Alignment.CenterVertically
+            "bottom" -> Alignment.Bottom
+            else -> null
+        }
+        alignment?.let { modifier = modifier.align(it) }
+    }
+    
+    return modifier
+}
+
+@Composable
+private fun RenderBoxP(node: PNode, ctx: RenderContext) {
+    val padding = node.staticInt("padding", 0)
+    val width = node.prop("width")?.evaluateInt(ctx.evalContext)
+    val height = node.prop("height")?.evaluateInt(ctx.evalContext)
+    
+    val hasWeight = node.prop("weight") != null
+    val fillMaxWidth = node.staticBoolean("fillMaxWidth", hasWeight && ctx.layoutScope == LayoutScope.ROW)
+    val fillMaxHeight = node.staticBoolean("fillMaxHeight", hasWeight && ctx.layoutScope == LayoutScope.COLUMN)
+    
+    val backgroundColor = node.prop("backgroundColor")?.evaluateString(ctx.evalContext)?.let { parseColor(it) }
+    
+    val contentAlignment = when (node.staticString("contentAlignment")) {
+        "center" -> Alignment.Center
+        "topStart" -> Alignment.TopStart
+        "topCenter" -> Alignment.TopCenter
+        "topEnd" -> Alignment.TopEnd
+        "centerStart" -> Alignment.CenterStart
+        "centerEnd" -> Alignment.CenterEnd
+        "bottomStart" -> Alignment.BottomStart
+        "bottomCenter" -> Alignment.BottomCenter
+        "bottomEnd" -> Alignment.BottomEnd
+        else -> Alignment.TopStart
+    }
+    
+    val colorAnimConfig = parseAnimationConfig(node.animations["backgroundColor"])
+    val animatedBackgroundColor = if (backgroundColor != null && colorAnimConfig != null) {
+        animateColorValue(backgroundColor, colorAnimConfig).value
+    } else {
+        backgroundColor
+    }
+    
+    val childCtx = ctx.copy(layoutScope = LayoutScope.BOX)
+    
+    Box(
+        modifier = Modifier
+            .then(if (animatedBackgroundColor != null) Modifier.background(animatedBackgroundColor) else Modifier)
+            .then(if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier)
+            .then(if (fillMaxHeight) Modifier.fillMaxHeight() else Modifier)
+            .then(if (width != null) Modifier.width(width.dp) else Modifier)
+            .then(if (height != null) Modifier.height(height.dp) else Modifier)
+            .padding(padding.dp),
+        contentAlignment = contentAlignment
+    ) {
+        node.children.forEach { child ->
+            val childModifier = buildBoxChildModifierP(child)
+            Box(modifier = childModifier) {
+                RenderPreparedNode(child, childCtx)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.buildBoxChildModifierP(node: PNode): Modifier {
+    var modifier: Modifier = Modifier
+    
+    node.staticString("align")?.let { alignStr ->
+        val alignment = when (alignStr) {
+            "center" -> Alignment.Center
+            "topStart" -> Alignment.TopStart
+            "topCenter" -> Alignment.TopCenter
+            "topEnd" -> Alignment.TopEnd
+            "centerStart" -> Alignment.CenterStart
+            "centerEnd" -> Alignment.CenterEnd
+            "bottomStart" -> Alignment.BottomStart
+            "bottomCenter" -> Alignment.BottomCenter
+            "bottomEnd" -> Alignment.BottomEnd
+            else -> null
+        }
+        alignment?.let { modifier = modifier.align(it) }
+    }
+    
+    return modifier
+}
+
+@Composable
+private fun RenderTextP(node: PNode, ctx: RenderContext) {
+    val textProp = node.prop("text") ?: return
+    val text = textProp.evaluateString(ctx.evalContext) ?: ""
+    val visible = node.prop("visible")?.evaluateBoolean(ctx.evalContext) ?: true
+    
+    val rawTextColor = node.prop("textColor")?.evaluateString(ctx.evalContext)?.let { parseColor(it) } ?: Color.Unspecified
+    val rawTextSize = node.prop("textSize")?.evaluateInt(ctx.evalContext) ?: 14
+    val rawAlpha = node.prop("alpha")?.evaluateDouble(ctx.evalContext)?.toFloat() ?: 1f
+    
+    // Анимации
+    val colorAnimConfig = parseAnimationConfig(node.animations["textColor"])
+    val sizeAnimConfig = parseAnimationConfig(node.animations["textSize"])
+    val alphaAnimConfig = parseAnimationConfig(node.animations["alpha"])
+    val visibilityAnimConfig = parseVisibilityAnimationConfig(node.animations["visible"])
+    
+    val textColor = if (rawTextColor != Color.Unspecified && colorAnimConfig != null) {
+        animateColorValue(rawTextColor, colorAnimConfig).value
+    } else {
+        rawTextColor
+    }
+    val textSize = animateIntValue(rawTextSize, sizeAnimConfig).value
+    val alpha = animateFloatValue(rawAlpha, alphaAnimConfig).value
+    
+    val fontWeight = when (node.staticString("fontWeight")) {
+        "bold" -> androidx.compose.ui.text.font.FontWeight.Bold
+        "medium" -> androidx.compose.ui.text.font.FontWeight.Medium
+        "light" -> androidx.compose.ui.text.font.FontWeight.Light
+        else -> null
+    }
+    
+    if (visibilityAnimConfig != null) {
+        val visibleState = remember { androidx.compose.animation.core.MutableTransitionState(visible) }
+        visibleState.targetState = visible
+        
+        AnimatedVisibility(
+            visibleState = visibleState,
+            enter = visibilityAnimConfig.toEnterTransition(),
+            exit = visibilityAnimConfig.toExitTransition()
+        ) {
+            Text(
+                text = text,
+                fontSize = textSize.sp,
+                color = textColor,
+                fontWeight = fontWeight,
+                modifier = Modifier.alpha(alpha)
+            )
+        }
+    } else if (visible) {
+        Text(
+            text = text,
+            fontSize = textSize.sp,
+            color = textColor,
+            fontWeight = fontWeight,
+            modifier = Modifier.alpha(alpha)
+        )
+    }
+}
+
+@Composable
+private fun RenderButtonP(node: PNode, ctx: RenderContext) {
+    val textProp = node.prop("text") ?: return
+    val text = textProp.evaluateString(ctx.evalContext) ?: ""
+    val enabled = node.prop("enabled")?.evaluateBoolean(ctx.evalContext) ?: true
+    val rawBackgroundColor = node.prop("backgroundColor")?.evaluateString(ctx.evalContext)?.let { parseColor(it) }
+    
+    val colorAnimConfig = parseAnimationConfig(node.animations["backgroundColor"])
+    val backgroundColor = rawBackgroundColor?.let {
+        if (colorAnimConfig != null) animateColorValue(it, colorAnimConfig).value else it
+    }
+    
+    val actionId = node.staticString("actionId")
+    val toggleVar = node.staticString("toggleVariable")
+    val setVar = node.staticString("setVariable")
+    val setVarValueProp = node.prop("setVariableValue")
+    
+    // Действия со списками
+    val addToList = node.staticString("addToList")
+    val addToListItemProp = node.prop("addToListItem")
+    val removeFromList = node.staticString("removeFromList")
+    val removeIndexProp = node.prop("removeIndex")
+    val removeLastFromList = node.staticString("removeLastFromList")
+    val clearList = node.staticString("clearList")
+    
+    Button(
+        onClick = {
+            toggleVar?.let { ctx.onAction(BduiAction.ToggleVariable(it)) }
+            
+            setVar?.let { varName ->
+                val value = setVarValueProp?.evaluate(ctx.evalContext)
+                when (value) {
+                    is Value.Bool -> ctx.onAction(BduiAction.SetVariable(varName, value.v))
+                    is Value.Num -> ctx.onAction(BduiAction.SetVariable(varName, value.v))
+                    is Value.Str -> ctx.onAction(BduiAction.SetVariable(varName, value.v))
+                    else -> {}
+                }
+            }
+            
+            addToList?.let { listName ->
+                val item = addToListItemProp?.evaluate(ctx.evalContext) ?: Value.Null
+                ctx.onAction(BduiAction.AddToList(listName, item))
+            }
+            removeFromList?.let { listName ->
+                val index = removeIndexProp?.evaluateInt(ctx.evalContext) ?: 0
+                ctx.onAction(BduiAction.RemoveFromList(listName, index))
+            }
+            removeLastFromList?.let { listName ->
+                ctx.onAction(BduiAction.RemoveLastFromList(listName))
+            }
+            clearList?.let { listName ->
+                ctx.onAction(BduiAction.ClearList(listName))
+            }
+            
+            ctx.onAction(BduiAction.Click(node.id, actionId))
+        },
+        enabled = enabled,
+        colors = if (backgroundColor != null) {
+            ButtonDefaults.buttonColors(containerColor = backgroundColor)
+        } else {
+            ButtonDefaults.buttonColors()
+        }
+    ) {
+        Text(text)
+    }
+}
+
+@Composable
+private fun RenderSpacerP(node: PNode, ctx: RenderContext) {
+    val rawHeight = node.prop("height")?.evaluateInt(ctx.evalContext)
+    val rawWidth = node.prop("width")?.evaluateInt(ctx.evalContext)
+    
+    val heightAnimConfig = parseAnimationConfig(node.animations["height"])
+    val widthAnimConfig = parseAnimationConfig(node.animations["width"])
+    
+    val height = rawHeight?.let { animateDpValue(it.dp, heightAnimConfig).value }
+    val width = rawWidth?.let { animateDpValue(it.dp, widthAnimConfig).value }
+    
+    Spacer(
+        modifier = Modifier
+            .then(if (height != null) Modifier.height(height) else Modifier)
+            .then(if (width != null) Modifier.width(width) else Modifier)
+    )
+}
+
+@Composable
+private fun RenderImageP(node: PNode, ctx: RenderContext) {
+    val srcProp = node.prop("src") ?: return
+    val src = srcProp.evaluateString(ctx.evalContext) ?: return
+    
+    val width = node.prop("width")?.evaluateInt(ctx.evalContext)
+    val height = node.prop("height")?.evaluateInt(ctx.evalContext)
+    val visible = node.prop("visible")?.evaluateBoolean(ctx.evalContext) ?: true
+    val alpha = node.prop("alpha")?.evaluateDouble(ctx.evalContext)?.toFloat() ?: 1f
+    val cornerRadius = node.prop("cornerRadius")?.evaluateInt(ctx.evalContext) ?: 0
+    
+    val contentScale = when (node.staticString("contentScale")) {
+        "crop" -> ContentScale.Crop
+        "fit" -> ContentScale.Fit
+        "fillWidth" -> ContentScale.FillWidth
+        "fillHeight" -> ContentScale.FillHeight
+        "inside" -> ContentScale.Inside
+        "none" -> ContentScale.None
+        "fillBounds" -> ContentScale.FillBounds
+        else -> ContentScale.Fit
+    }
+    
+    val placeholderText = node.staticString("placeholder")
+    
+    if (!visible) return
+    
+    val alphaAnimConfig = parseAnimationConfig(node.animations["alpha"])
+    val animatedAlpha = animateFloatValue(alpha, alphaAnimConfig).value
+    
+    val defaultSize = 48
+    val effectiveWidth = width ?: defaultSize
+    val effectiveHeight = height ?: defaultSize
+    
+    SubcomposeAsyncImage(
+        model = src,
+        contentDescription = node.staticString("contentDescription"),
+        contentScale = contentScale,
+        modifier = Modifier
+            .then(if (width != null) Modifier.width(width.dp) else Modifier)
+            .then(if (height != null) Modifier.height(height.dp) else Modifier)
+            .then(if (cornerRadius > 0) Modifier.clip(RoundedCornerShape(cornerRadius.dp)) else Modifier)
+            .alpha(animatedAlpha),
+        loading = {
+            Box(
+                modifier = Modifier.width(effectiveWidth.dp).height(effectiveHeight.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                if (placeholderText != null) {
+                    Text(text = placeholderText, color = Color.Gray)
+                } else {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                }
+            }
+        },
+        error = {
+            Box(
+                modifier = Modifier.width(effectiveWidth.dp).height(effectiveHeight.dp).background(Color.LightGray),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = "⚠️", fontSize = 24.sp)
+            }
+        }
+    )
+}
+
+@Composable
+private fun RenderAnimatedBoxP(node: PNode, ctx: RenderContext) {
+    val rawPadding = node.prop("padding")?.evaluateInt(ctx.evalContext) ?: 0
+    val rawWidth = node.prop("width")?.evaluateInt(ctx.evalContext)
+    val rawHeight = node.prop("height")?.evaluateInt(ctx.evalContext)
+    val rawColor = node.prop("backgroundColor")?.evaluateString(ctx.evalContext)?.let { parseColor(it) }
+    val visible = node.prop("visible")?.evaluateBoolean(ctx.evalContext) ?: true
+    val rawAlpha = node.prop("alpha")?.evaluateDouble(ctx.evalContext)?.toFloat() ?: 1f
+    
+    // Конфигурации анимаций
+    val paddingAnimConfig = parseAnimationConfig(node.animations["padding"])
+    val widthAnimConfig = parseAnimationConfig(node.animations["width"])
+    val heightAnimConfig = parseAnimationConfig(node.animations["height"])
+    val colorAnimConfig = parseAnimationConfig(node.animations["backgroundColor"])
+    val visibilityAnimConfig = parseVisibilityAnimationConfig(node.animations["visible"])
+    val alphaAnimConfig = parseAnimationConfig(node.animations["alpha"])
+    
+    // Бесконечные анимации
+    val alphaInfiniteConfig = parseInfiniteAnimationConfig(node.animations["alpha"])
+    val widthInfiniteConfig = parseInfiniteAnimationConfig(node.animations["width"])
+    val heightInfiniteConfig = parseInfiniteAnimationConfig(node.animations["height"])
+    
+    val animatedPadding = animateDpValue(rawPadding.dp, paddingAnimConfig).value
+    
+    val animatedWidth = when {
+        widthInfiniteConfig != null -> infiniteDpAnimation(widthInfiniteConfig).value
+        rawWidth != null -> animateDpValue(rawWidth.dp, widthAnimConfig).value
+        else -> null
+    }
+    
+    val animatedHeight = when {
+        heightInfiniteConfig != null -> infiniteDpAnimation(heightInfiniteConfig).value
+        rawHeight != null -> animateDpValue(rawHeight.dp, heightAnimConfig).value
+        else -> null
+    }
+    
+    val animatedColor = rawColor?.let { animateColorValue(it, colorAnimConfig).value }
+    
+    val animatedAlpha = when {
+        alphaInfiniteConfig != null -> infiniteFloatAnimation(alphaInfiniteConfig).value
+        else -> animateFloatValue(rawAlpha, alphaAnimConfig).value
+    }
+    
+    val contentAlignment = when (node.staticString("contentAlignment")) {
+        "center" -> Alignment.Center
+        "topStart" -> Alignment.TopStart
+        "topCenter" -> Alignment.TopCenter
+        "topEnd" -> Alignment.TopEnd
+        "centerStart" -> Alignment.CenterStart
+        "centerEnd" -> Alignment.CenterEnd
+        "bottomStart" -> Alignment.BottomStart
+        "bottomCenter" -> Alignment.BottomCenter
+        "bottomEnd" -> Alignment.BottomEnd
+        else -> Alignment.TopStart
+    }
+    
+    if (visibilityAnimConfig != null) {
+        val visibleState = remember { androidx.compose.animation.core.MutableTransitionState(visible) }
+        visibleState.targetState = visible
+        
+        AnimatedVisibility(
+            visibleState = visibleState,
+            enter = visibilityAnimConfig.toEnterTransition(),
+            exit = visibilityAnimConfig.toExitTransition()
+        ) {
+            BoxContentP(animatedPadding, animatedWidth, animatedHeight, animatedColor, animatedAlpha, contentAlignment, node, ctx)
+        }
+    } else if (visible) {
+        BoxContentP(animatedPadding, animatedWidth, animatedHeight, animatedColor, animatedAlpha, contentAlignment, node, ctx)
+    }
+}
+
+@Composable
+private fun BoxContentP(
+    padding: androidx.compose.ui.unit.Dp,
+    width: androidx.compose.ui.unit.Dp?,
+    height: androidx.compose.ui.unit.Dp?,
+    backgroundColor: Color?,
+    alpha: Float,
+    contentAlignment: Alignment,
+    node: PNode,
+    ctx: RenderContext
+) {
+    Box(
+        modifier = Modifier
+            .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
+            .then(if (width != null) Modifier.width(width) else Modifier)
+            .then(if (height != null) Modifier.height(height) else Modifier)
+            .padding(padding)
+            .alpha(alpha),
+        contentAlignment = contentAlignment
+    ) {
+        node.children.forEach { child ->
+            RenderPreparedNode(child, ctx)
+        }
+    }
+}
+
+@Composable
+private fun RenderLazyColumnP(node: PNode, ctx: RenderContext) {
+    val padding = node.staticInt("padding", 0)
+    val spacing = node.staticInt("spacing", 0)
+    val height = node.staticInt("height")?.takeIf { it > 0 }
+    val maxHeight = node.staticInt("maxHeight")?.takeIf { it > 0 } ?: 300
+    val backgroundColor = node.staticString("backgroundColor")?.let { parseColor(it) }
+    val horizontalAlignment = when (node.staticString("horizontalAlignment")) {
+        "center" -> Alignment.CenterHorizontally
+        "end" -> Alignment.End
+        else -> Alignment.Start
+    }
+    
+    val itemsProp = node.prop("items")
+    
+    LazyColumn(
+        modifier = Modifier
+            .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
+            .padding(padding.dp)
+            .fillMaxWidth()
+            .then(if (height != null) Modifier.height(height.dp) else Modifier.heightIn(max = maxHeight.dp)),
+        verticalArrangement = Arrangement.spacedBy(spacing.dp),
+        horizontalAlignment = horizontalAlignment
+    ) {
+        if (itemsProp != null && node.children.isNotEmpty()) {
+            val items = resolveItemsArrayP(itemsProp, ctx)
+            val template = node.children.first()
+            
+            itemsIndexed(items) { index, itemData ->
+                val itemVars = mapOf(
+                    "item" to itemData,
+                    "index" to Value.Num(index.toDouble())
+                )
+                val itemCtx = ctx.copy(evalContext = ctx.evalContext.withAdditional(itemVars))
+                RenderPreparedNode(template, itemCtx)
+            }
+        } else {
+            items(node.children.size) { index ->
+                RenderPreparedNode(node.children[index], ctx)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RenderLazyRowP(node: PNode, ctx: RenderContext) {
+    val padding = node.staticInt("padding", 0)
+    val spacing = node.staticInt("spacing", 0)
+    val backgroundColor = node.staticString("backgroundColor")?.let { parseColor(it) }
+    val verticalAlignment = when (node.staticString("verticalAlignment")) {
+        "center" -> Alignment.CenterVertically
+        "bottom" -> Alignment.Bottom
+        else -> Alignment.Top
+    }
+    
+    val itemsProp = node.prop("items")
+    
+    LazyRow(
+        modifier = Modifier
+            .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
+            .padding(padding.dp)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(spacing.dp),
+        verticalAlignment = verticalAlignment
+    ) {
+        if (itemsProp != null && node.children.isNotEmpty()) {
+            val items = resolveItemsArrayP(itemsProp, ctx)
+            val template = node.children.first()
+            
+            itemsIndexed(items) { index, itemData ->
+                val itemVars = mapOf(
+                    "item" to itemData,
+                    "index" to Value.Num(index.toDouble())
+                )
+                val itemCtx = ctx.copy(evalContext = ctx.evalContext.withAdditional(itemVars))
+                RenderPreparedNode(template, itemCtx)
+            }
+        } else {
+            items(node.children.size) { index ->
+                RenderPreparedNode(node.children[index], ctx)
+            }
+        }
+    }
+}
+
+private fun resolveItemsArrayP(itemsProp: PreparedProp, ctx: RenderContext): List<Value> {
+    return when (itemsProp) {
+        is PreparedProp.Static -> {
+            when (val el = itemsProp.value) {
+                is JsonArray -> el.map { jsonElementToValue(it) }
+                is JsonPrimitive -> {
+                    val content = el.content
+                    // Простое имя переменной
+                    val value = ctx.evalContext.resolve(content)
+                    when (value) {
+                        is Value.Arr -> value.items
+                        is Value.Str -> value.v.split(",").map { Value.Str(it.trim()) }
+                        else -> listOf(value)
+                    }
+                }
+                else -> emptyList()
+            }
+        }
+        is PreparedProp.Dynamic -> {
+            when (val result = itemsProp.ast.eval(ctx.evalContext)) {
+                is Value.Arr -> result.items
+                is Value.Str -> result.v.split(",").map { Value.Str(it.trim()) }
+                else -> listOf(result)
+            }
+        }
+        is PreparedProp.Conditional -> {
+            when (val result = itemsProp.evaluate(ctx.evalContext)) {
+                is Value.Arr -> result.items
+                else -> emptyList()
+            }
+        }
+    }
+}
+
+@Composable
+private fun RenderTemplateP(node: PNode, ctx: RenderContext) {
+    val templateRef = node.staticString("ref") ?: return
+    val template = ctx.preparedTemplates[templateRef] ?: return
+    
+    // Все остальные props становятся локальными переменными шаблона
+    val templateVars = node.props
+        .filterKeys { it != "ref" }
+        .mapValues { (_, prop) -> prop.evaluate(ctx.evalContext) }
+    
+    val templateCtx = ctx.copy(
+        evalContext = ctx.evalContext.withAdditional(templateVars)
+    )
+    
+    RenderPreparedNode(template, templateCtx)
 }

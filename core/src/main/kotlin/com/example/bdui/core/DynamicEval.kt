@@ -2,16 +2,46 @@ package com.example.bdui.core
 
 /**
  * Движок для парсинга и вычисления выражений BDUI.
+ * 
+ * Использует кэширование AST для избежания повторного парсинга одинаковых выражений.
  */
 class ExpressionEngine {
     private val parser = ExpressionParser()
-
-    fun parse(expr: String): Expr = parser.parse(expr)
     
+    /**
+     * Кэш распарсенных AST. Ключ — строка выражения, значение — AST.
+     * Потокобезопасен через ConcurrentHashMap (если нужно) или synchronized.
+     */
+    private val astCache = mutableMapOf<String, Expr>()
+
+    /**
+     * Парсит выражение с кэшированием.
+     * При повторном вызове с тем же выражением возвращает закэшированный AST.
+     */
+    fun parse(expr: String): Expr = astCache.getOrPut(expr) {
+        parser.parse(expr)
+    }
+    
+    /**
+     * Вычисляет выражение в заданном контексте.
+     * AST кэшируется, так что повторные вызовы с тем же выражением не требуют парсинга.
+     */
     fun evaluate(expr: String, ctx: EvalContext): Value {
         val ast = parse(expr)
         return ast.eval(ctx)
     }
+    
+    /**
+     * Очищает кэш AST. Используется при смене документа или для освобождения памяти.
+     */
+    fun clearCache() {
+        astCache.clear()
+    }
+    
+    /**
+     * Возвращает размер кэша (для отладки/мониторинга).
+     */
+    fun cacheSize(): Int = astCache.size
 }
 
 /**

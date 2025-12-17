@@ -6,18 +6,29 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import com.example.bdui.core.BduiDocument
+import com.example.bdui.core.ExpressionEngine
+import com.example.bdui.core.PreparedDocument
 import com.example.bdui.core.Value
 import com.example.bdui.core.jsonElementToValue
+import com.example.bdui.core.prepare
 
 /**
  * Хранит изменяемое состояние для документа BDUI.
  * Переменные можно обновлять во время выполнения, и UI автоматически перекомпозируется.
+ * 
+ * Документ подготавливается (препроцессинг) при создании состояния:
+ * все выражения парсятся в AST один раз, что значительно ускоряет рендеринг.
  */
 @Stable
 class BduiState(
-    document: BduiDocument
+    document: BduiDocument,
+    engine: ExpressionEngine
 ) {
+    /** Исходный документ (для доступа к raw JSON если нужно) */
     val document: BduiDocument = document
+    
+    /** Подготовленный документ с предварительно распарсенными выражениями */
+    val prepared: PreparedDocument = document.prepare(engine)
     
     private val _variables: SnapshotStateMap<String, Value> = mutableStateMapOf()
     
@@ -166,9 +177,15 @@ class BduiState(
 
 /**
  * Запомнить BduiState для данного документа.
+ * 
+ * @param document Документ BDUI
+ * @param engine Движок выражений (если не указан, создаётся новый)
  */
 @Composable
-fun rememberBduiState(document: BduiDocument): BduiState {
-    return remember(document) { BduiState(document) }
+fun rememberBduiState(
+    document: BduiDocument,
+    engine: ExpressionEngine = remember { ExpressionEngine() }
+): BduiState {
+    return remember(document, engine) { BduiState(document, engine) }
 }
 
